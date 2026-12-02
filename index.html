@@ -1165,9 +1165,15 @@ $('#undo').onclick=undo;$('#redo').onclick=redo;
 
 /* ---------- files: save / open / export ---------- */
 let DL=null;
-async function saveBlob(name,blob){if(DL){try{await DL.save({filename:name,data:blob});toast('הקובץ נשמר');return}catch(e){if(e&&e.code==='declined')return toast('השמירה בוטלה');if(e&&e.code==='host_unavailable')return toast('אי אפשר לשמור קבצים כאן. פתחו את הדף בדפדפן או במחשב');console.warn(e)}}
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+function capPlugin(n){const C=window.Capacitor;return(C.Plugins&&C.Plugins[n])||(C.registerPlugin&&C.registerPlugin(n))}
+async function nativeSave(name,blob){const FS=capPlugin('Filesystem'),SH=capPlugin('Share'),path='exports/'+Date.now()+'-'+name,u=new Uint8Array(await blob.arrayBuffer()),CH=3*1024*1024;
+ toast('מכין את הקובץ…');
+ for(let i=0;i<u.length||i===0;i+=CH){const d=b64(u.subarray(i,i+CH));if(i===0)await FS.writeFile({path,data:d,directory:'CACHE',recursive:true});else await FS.appendFile({path,data:d,directory:'CACHE'});if(!u.length)break}
+ const r=await FS.getUri({path,directory:'CACHE'});await SH.share({title:name,files:[r.uri],dialogTitle:'שמירה או שליחה'})}
+async function saveBlob(name,blob){if(NATIVE){try{await nativeSave(name,blob)}catch(e){console.warn(e);if(!/cancel/i.test(String(e&&e.message||e)))toast('השמירה לא הצליחה: '+(e&&e.message||e))}return}if(DL){try{await DL.save({filename:name,data:blob});toast('הקובץ נשמר');return}catch(e){if(e&&e.code==='declined')return toast('השמירה בוטלה');if(e&&e.code==='host_unavailable')return toast('אי אפשר לשמור קבצים כאן. פתחו את הדף בדפדפן או במחשב');console.warn(e)}}
  const a=h('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
-function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+function b64(buf){const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 async function exportFile(){toast('אורז את הפרויקט…');const o=JSON.parse(snap());o.v=1;o.layers=S.layers.map(l=>Object.assign(lprops(l),{src:l.cv.toDataURL('image/png'),orig:l.orig!==l.cv?l.orig.toDataURL('image/png'):null}));
  if(AU.bytes){o.audio=b64(AU.bytes);o.audioName=AU.name}await saveBlob('lyric-clip-project.json',new Blob([JSON.stringify(o)],{type:'application/json'}))}

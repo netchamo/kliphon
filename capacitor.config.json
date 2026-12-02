@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.netchamo.kliphon",
+  "appName": "קליפון",
+  "webDir": "www",
+  "backgroundColor": "#0f0e11",
+  "android": { "backgroundColor": "#0f0e11" }
+}

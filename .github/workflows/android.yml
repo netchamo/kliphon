@@ -1,0 +1,70 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Collect the web app
+        run: |
+          mkdir -p www
+          cp -r index.html manifest.webmanifest icons samples www/
+
+      - name: Install Capacitor
+        run: npm install
+
+      - name: Create the Android project
+        run: npx cap add android
+
+      - name: App icon and version number
+        run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android-res/mipmap-$d/*.png android/app/src/main/res/mipmap-$d/; done
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
+
+      - name: Copy the web app into Android
+        run: npx cap sync android
+
+      - name: Build
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Sign
+        env:
+          KS_B64: ${{ secrets.KLIPHON_KEYSTORE }}
+          KS_PASS: ${{ secrets.KLIPHON_KS_PASS }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then
+            echo "::error::Missing signing secrets KLIPHON_KEYSTORE and KLIPHON_KS_PASS (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/kliphon.keystore"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          $BT/apksigner sign --ks "$RUNNER_TEMP/kliphon.keystore" --ks-pass env:KS_PASS --key-pass env:KS_PASS --ks-key-alias kliphon --out kliphon.apk aligned.apk
+          rm -f "$RUNNER_TEMP/kliphon.keystore"
+
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest -y --cleanup-tag || true
+          gh release create android-latest kliphon.apk --title "קליפון לאנדרואיד 1.0.${{ github.run_number }}" --notes "מורידים את הקובץ kliphon.apk בטלפון ומתקינים. גרסה חדשה מותקנת מעל הקודמת, והפרויקטים נשמרים." --latest
