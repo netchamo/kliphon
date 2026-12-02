@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#19171c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>קליפון · סטודיו קליפ מילים</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;500;800&display=swap">
@@ -12,11 +17,10 @@
    PICTURE: the live clip canvas itself, centered and as large as the screen allows
    COLOUR and TYPE: graphite console, coral record-light accent, warm gold highlight; Heebo throughout
    LAYOUT: top bar, inspector on the right, monitor in the middle, timeline strip at the bottom */
-:root{color-scheme:light dark;
+:root,:root[data-theme]{color-scheme:dark;
 --bg:light-dark(#e9e7ec,#0f0e11);--panel:light-dark(#ffffff,#19171c);--panel2:light-dark(#f2f0f4,#222026);
 --line:light-dark(#dad7de,#2e2b33);--ink:light-dark(#1a191d,#f2f0f5);--mute:light-dark(#68646f,#9b96a4);
 --acc:#ff5a4e;--acc-ink:#fff;--gold:#ffcf5c;--stage:light-dark(#d6d3da,#060508)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Heebo,"Arial Hebrew",Arial,sans-serif;overflow:hidden}
