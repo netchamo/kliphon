@@ -37,6 +37,15 @@ input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-rad
 .app{display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 196px;height:100vh;height:100dvh}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px;margin-inline-end:auto;white-space:nowrap}
+.sv{font-size:12px;color:var(--mute);white-space:nowrap;min-width:0}
+.plist{display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow-y:auto;margin:8px 0}
+.prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--panel2)}
+.prow.cur{border-color:var(--acc)}
+.prow img{width:96px;height:64px;object-fit:cover;border-radius:8px;background:#000}
+.prow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .dt{font-size:12px;color:var(--mute)}
+.prow .bt{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.prow .bt button{min-height:32px;padding:3px 9px;font-size:13px}
+.modal .box.wide{max-width:640px}
 .brand b{font-size:19px;font-weight:800}.brand span{color:var(--mute);font-size:13px}
 .top .tb{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
 .top select{width:auto;min-width:104px}
@@ -101,6 +110,7 @@ h3{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 body.syncing #tapBtn{display:inline-block}
 .tl{grid-row:3;grid-column:2;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .tlbar{display:flex;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line);overflow-x:auto;direction:rtl;flex:none}
+.tlbar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tlbar button{min-height:32px;padding:3px 9px;font-size:13px;white-space:nowrap;flex:none}
 .tlbar .sep{width:1px;height:22px;background:var(--line);flex:none}
 .tlbar label{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;flex:none}
@@ -146,7 +156,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <option value="9:16">אנכי 9:16</option><option value="16:9">רחב 16:9</option><option value="1:1">ריבוע 1:1</option><option value="4:5">פוסט 4:5</option>
    </select>
    <button id="undo" title="ביטול">↶</button><button id="redo" title="חזרה">↷</button>
-   <button id="songTop" class="pri" style="background:#2a2530;border-color:var(--acc);color:var(--ink)">♪ טעינת שיר</button><button id="sampleBtn">דוגמה</button><button id="openProj">פתיחה</button><button id="saveProj">שמירה</button>
+   <button id="songTop" class="pri" style="background:#2a2530;border-color:var(--acc);color:var(--ink)">♪ טעינת שיר</button><button id="sampleBtn">דוגמה</button><button id="libBtn">הפרויקטים שלי</button><button id="saveProj" title="שמירה במכשיר (קנטרול S)">שמירה</button><span id="saveState" class="sv"></span>
    <button id="install" hidden>התקנה כאפליקציה</button>
    <button id="exportBtn" class="pri">ייצוא וידאו</button>
   </div>
@@ -365,6 +375,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
  <footer class="tl" id="tlbox">
   <div class="tlbar">
    <button id="tSelAll" title="קנטרול A">בחירת הכול</button>
+   <button id="tMulti" title="כל הקשה מוסיפה לבחירה, נוח במגע">בחירה מרובה</button>
    <button id="tToPh" title="מזיז את השורות שנבחרו (או את כולן) כך שהראשונה מתחילה בסמן">התחלה מהסמן</button>
    <span class="sep"></span>
    <button id="tSplit" title="מקש C, בעברית ב">חיתוך בסמן</button>
@@ -388,7 +399,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 
 <div class="drop" id="drop" hidden>שחררו כאן שיר, תמונה או פרויקט</div>
 <div class="toast" id="toast"></div>
-<div class="modal" id="modal" hidden><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="bar" id="mBar" hidden><i></i></div><div class="row" id="mBtns"></div></div></div>
+<div class="modal" id="modal" hidden><div class="box" id="mBox"><h2 id="mTitle"></h2><div id="mBody"></div><div class="bar" id="mBar" hidden><i></i></div><div class="row" id="mBtns"></div></div></div>
 <input type="file" id="fImg" accept="image/*" hidden>
 <input type="file" id="fAud" accept="audio/*,video/*" hidden>
 <input type="file" id="fProj" accept=".json,application/json" hidden>
@@ -487,10 +498,10 @@ function analyze(buf){
   const m=s/c,sd=Math.sqrt(Math.max(0,s2/c-m*m)),v=fl[f];
   if(v>m+1.6*sd&&v>=fl[f-1]&&v>=fl[f+1]&&v>.004&&f-last>27){beats.push(f/100);last=f}}
  return{peaks,beats}}
-async function loadAudioBytes(bytes,name){
+async function loadAudioBytes(bytes,name,quiet){AU.blob=null;
  const c=actx();const buf=await c.decodeAudioData(bytes.slice(0));
  pause();AU.buf=buf;AU.bytes=bytes;AU.name=name;const a=analyze(buf);AU.peaks=a.peaks;AU.beats=a.beats;
- S.dur=Math.round(buf.duration*10)/10;P.t=0;S.lines.forEach(L=>{if(L.e>S.dur){L.e=S.dur;if(L.s>S.dur-.3)L.s=Math.max(0,S.dur-.3)}});updAudUI();fitTl();pushUndo();dirty=true}
+ S.dur=Math.round(buf.duration*10)/10;P.t=0;S.lines.forEach(L=>{if(L.e>S.dur){L.e=S.dur;if(L.s>S.dur-.3)L.s=Math.max(0,S.dur-.3)}});updAudUI();fitTl();if(!quiet)pushUndo();dirty=true}
 function updAudUI(){$('#audName').textContent=AU.buf?AU.name+' · '+fmt(AU.buf.duration):'ללא שיר, הדגמה שקטה';$('#noAud').style.display=AU.buf?'none':'';
  $('#beatInfo').textContent=AU.buf?`זוהו ${AU.beats.length} פעימות בשיר.`:`בלי שיר, הפעימות נוצרות לפי קצב של ${S.bpm} לדקה.`}
 
@@ -764,7 +775,8 @@ function selInfo(){$('#tSelInfo').textContent=SEL.size?(SEL.size===1?'שורה �
 function snapT(t,ex){if(!$('#tSnap').checked)return t;const th=8/TL.pps;let best=t,bd=th;const c=[0,P.t];for(const L of S.lines){if(ex&&ex.has(L))continue;c.push(L.s,L.e)}
  for(const v of c){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}if(best===t){const i=beatIdx(t);for(const j of [i,i+1]){const v=AU.beats[j];if(v!=null){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}}}return best}
 const tlT=x=>(x-12+TL.scroll)/TL.pps;
-tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,add=e.shiftKey||e.ctrlKey||e.metaKey;tl.setPointerCapture(e.pointerId);
+tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,add=e.shiftKey||e.ctrlKey||e.metaKey||TL.multi;tl.setPointerCapture(e.pointerId);
+ if(e.pointerType!=='mouse'&&y<70){TL.drag={mode:'pan',x0:x,sc:TL.scroll,moved:false,lx:x};return}
  if(y>=70){for(const L of [...S.lines].reverse()){const a=tx(L.s),b=tx(L.e);if(x>=a-6&&x<=b+6){
    const wide=b-a>22,mode=Math.abs(x-a)<7&&wide?'s':Math.abs(x-b)<7&&wide?'e':'m';
    if(add){if(SEL.has(L)&&mode==='m'){SEL.delete(L);selInfo();TL.drag=null;return}SEL.add(L)}else if(!SEL.has(L)){SEL.clear();SEL.add(L)}
@@ -774,6 +786,7 @@ tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.cli
  TL.drag={mode:'seek'};seek(tlT(x))});
 tl.addEventListener('pointermove',e=>{const D=TL.drag,r=tl.getBoundingClientRect(),x=e.clientX-r.left;
  if(!D){let c='default';if(e.clientY-r.top>=70){c='crosshair';for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}tl.style.cursor=c;return}
+ if(D.mode==='pan'){D.lx=x;if(Math.abs(x-D.x0)>6)D.moved=true;if(D.moved){TL.scroll=Math.max(0,D.sc-(x-D.x0));dirty=true}return}
  if(D.mode==='seek'){seek(tlT(x));return}
  if(D.mode==='box'){D.x1=x;D.moved=Math.abs(D.x1-D.x0)>3;if(D.moved){const t0=tlT(Math.min(D.x0,D.x1)),t1=tlT(Math.max(D.x0,D.x1));if(!D.add)SEL.clear();for(const L of S.lines)if(L.e>t0&&L.s<t1)SEL.add(L);selInfo()}dirty=true;return}
  if(Math.abs(x-D.x0)>2)D.moved=true;if(!D.moved)return;
@@ -784,7 +797,7 @@ tl.addEventListener('pointermove',e=>{const D=TL.drag,r=tl.getBoundingClientRect
  else if(D.mode==='s'){L.wt=o.wt?o.wt.slice():null;L.s=clamp(snapT(o.s+dt,new Set([L])),0,L.e-.2);rescaleWT(L,o.s,o.e)}
  else{L.wt=o.wt?o.wt.slice():null;L.e=clamp(snapT(o.e+dt,new Set([L])),L.s+.2,S.dur);rescaleWT(L,o.s,o.e)}
  dirty=true});
-tl.addEventListener('pointerup',()=>{const D=TL.drag;TL.drag=null;if(!D)return;
+tl.addEventListener('pointerup',()=>{const D=TL.drag;TL.drag=null;if(!D)return;if(D.mode==='pan'){if(!D.moved)seek(tlT(D.lx));return}
  if(D.mode==='box'&&!D.moved){if(!D.add){SEL.clear();selInfo()}seek(D.t)}
  else if((D.mode==='m'||D.mode==='s'||D.mode==='e')&&D.moved)after();
  dirty=true});
@@ -823,6 +836,9 @@ $('#tZo').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp
 $('#tHelp').onclick=()=>{const rows=[['לחיצה על קובייה','בחירה'],['שיפט או קנטרול ולחיצה','הוספה לבחירה'],['גרירה על שטח ריק','בחירה של כמה שורות'],['גרירת קובייה','הזזה של כל השורות שנבחרו'],['גרירת הקצה של קובייה','שינוי התחלה או סוף'],['לחיצה כפולה על קובייה','עריכת הטקסט'],['לחיצה כפולה על שטח ריק','שורה חדשה'],['קנטרול Z / קנטרול Y','ביטול / חזרה'],['קנטרול A','בחירת הכול'],['קנטרול C / X / V','העתקה / גזירה / הדבקה בסמן'],['קנטרול D','שכפול'],['מקש Delete','מחיקה'],['מקש C (ב)','חיתוך בסמן'],['מקש M (צ)','איחוד עם השורה הבאה'],['מקש N (מ)','שורה חדשה בסמן'],['חיצים ימינה ושמאלה','הזזה בעשירית שנייה, עם שיפט בשנייה שלמה'],['מקש S (ד) / E (ק)','התחלה כאן / סוף כאן'],['רווח','ניגון ועצירה'],['אסקייפ','ביטול הבחירה']];
  modal('קיצורי עריכה',[h('table',{className:'keys'},h('tbody',null,...rows.map(([k,v])=>h('tr',null,h('td',null,k),h('td',null,v)))))],[['סגירה',closeModal,true]])};
 $('#tGrp').onchange=e=>{const v=e.target.value;e.target.value='-';if(v==='-')return;const g=selOrCur();if(!g.length)return;g.forEach(L=>{L.g=v;L._lk=null});after(`${g.length===1?'השורה סומנה':g.length+' שורות סומנו'} כ${GROUPS[v]}`,true)};
+$('#tMulti').onclick=()=>{TL.multi=!TL.multi;$('#tMulti').classList.toggle('on',TL.multi);toast(TL.multi?'בחירה מרובה פעילה: כל הקשה מוסיפה שורה לבחירה':'בחירה רגילה')};
+function dblTap(el){let last=0,lx=0,ly=0;el.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const n=performance.now();if(n-last<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){last=0;el.dispatchEvent(new MouseEvent('dblclick',{clientX:e.clientX,clientY:e.clientY,bubbles:true}))}else{last=n;lx=e.clientX;ly=e.clientY}})}
+dblTap(tl);dblTap($('#stage'));
 $('#tUndo').onclick=undo;$('#tRedo').onclick=redo;
 tl.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){const r=tl.getBoundingClientRect(),x=e.clientX-r.left,t=(x-12+TL.scroll)/TL.pps;TL.pps=clamp(TL.pps*(e.deltaY<0?1.15:1/1.15),3,400);TL.scroll=Math.max(0,t*TL.pps-x+12)}else TL.scroll=Math.max(0,TL.scroll+e.deltaY+e.deltaX);dirty=true},{passive:false});
 
@@ -916,7 +932,7 @@ function loadDemo(){S.layers=[newLayer(demoBG(),'הדגמה · עיר בלילה
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
 function modal(title,body,btns,bar){$('#mTitle').textContent=title;$('#mBody').replaceChildren(...body);$('#mBar').hidden=!bar;$('#mBar i').style.width='0';
  $('#mBtns').replaceChildren(...btns.map(([l,f,p])=>h('button',{className:p?'pri':'',textContent:l,on:{click:f}})));$('#modal').hidden=false}
-function closeModal(){$('#modal').hidden=true}
+function closeModal(){$('#modal').hidden=true;$('#mBox').classList.remove('wide')}
 $$('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===tab))});
 function outFmt(inp){const v=+inp.value;return Math.abs(v)>=10?String(Math.round(v)):v.toFixed(2)}
 $$('[data-k]').forEach(el=>{const k=el.dataset.k;
@@ -1045,7 +1061,7 @@ document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLower
  if(mod&&!typing&&!e.altKey){const k=e.code;
   if(k==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}if(k==='KeyY'){e.preventDefault();redo();return}
   if(k==='KeyA'){e.preventDefault();opSelAll();return}if(k==='KeyC'){e.preventDefault();opCopy();return}if(k==='KeyX'){e.preventDefault();opCut();return}
-  if(k==='KeyV'){e.preventDefault();opPaste();return}if(k==='KeyD'){e.preventDefault();opDup();return}if(k==='KeyS'){e.preventDefault();$('#saveProj').click();return}return}
+  if(k==='KeyV'){e.preventDefault();opPaste();return}if(k==='KeyD'){e.preventDefault();opDup();return}if(k==='KeyS'){e.preventDefault();saveLib(true);return}return}
  if(SY.on){if(e.code==='Space'){e.preventDefault();if(!e.repeat)tap();return}if(e.key==='Enter'){e.preventDefault();markEnd();return}if(e.key==='Escape'){stopSync();return}}
  if(typing)return;if(e.code==='Space'){e.preventDefault();P.playing?pause():play();return}
  if(mod||e.altKey)return;
@@ -1060,7 +1076,7 @@ document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLower
 let sd=null;const stage=$('#stage');
 stage.addEventListener('pointerdown',e=>{if(SY.on){tap();return}const r=cv.getBoundingClientRect();
  const v=tab!=='layers'?hitLine(e):null;
- if(v){const L=v.L;if(e.shiftKey||e.ctrlKey||e.metaKey)SEL.add(L);else{SEL.clear();SEL.add(L)}selLine=L;selInfo();
+ if(v){const L=v.L;if(e.shiftKey||e.ctrlKey||e.metaKey||TL.multi)SEL.add(L);else{SEL.clear();SEL.add(L)}selLine=L;selInfo();
   sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:'line',L,o:L.pos?[L.pos.x,L.pos.y]:[v.zx,v.zy],moved:false};stage.setPointerCapture(e.pointerId);dirty=true;return}
  sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:tab==='text'?'text':(selLayer&&tab==='layers'?'layer':null),moved:false};
  if(sd.mode){stage.setPointerCapture(e.pointerId);const st=styleT();sd.o=sd.mode==='text'?[st.ox,st.oy]:[selLayer.x,selLayer.y]}
@@ -1096,12 +1112,51 @@ function renderKeys(){const box=$('#keyList');if(!box)return;
    h('button',{textContent:'×',title:'מחיקה',on:{click:()=>{S.camKeys=S.camKeys.filter(q=>q!==k);if(KP.sel===k)KP.sel=null;renderKeys();pushUndo();dirty=true}}})))}));
  if(!S.camKeys.length)box.append(h('p',{className:'hint',textContent:'עדיין אין נקודות. אפשר להתחיל מכפתור ההמרה במצב מעקב אחרי המילים.'}))}
 
+/* ---------- project library: saved inside this device ---------- */
+let LOADING=false,AS=null;const CUR={id:null,name:'',dirty:false,saving:false};
+function setSaveState(t){$('#saveState').textContent=t}
+function markDirty(){CUR.dirty=true;setSaveState('יש שינויים');clearTimeout(AS);AS=setTimeout(()=>{if(!EXP.on)saveLib(false)},2500)}
+const DB={db:null};
+function idb(){if(DB.db)return Promise.resolve(DB.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('kliphon',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>{DB.db=r.result;res(DB.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function dbx(mode,fn){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('projects',mode),q=fn(t.objectStore('projects'));let out;if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const dbAll=()=>dbx('readonly',st=>st.getAll()),dbGet=id=>dbx('readonly',st=>st.get(id)),dbPut=o=>dbx('readwrite',st=>st.put(o)),dbDel=id=>dbx('readwrite',st=>st.delete(id));
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function layerBlob(l,which){const c=which==='orig'?l.orig:l.cv,key=which==='orig'?'o':'c'+l.ver;l._bl=l._bl||{};if(l._bl[which+'k']===key&&l._bl[which])return l._bl[which];const b=await toBlob(c);l._bl[which]=b;l._bl[which+'k']=key;return b}
+async function buildRecord(){const o=JSON.parse(snap());o.v=1;o.layers=[];
+ for(const l of S.layers){const q=lprops(l);q.src=await layerBlob(l,'cv');q.orig=l.orig!==l.cv?await layerBlob(l,'orig'):null;o.layers.push(q)}
+ if(AU.bytes){AU.blob=AU.blob||new Blob([AU.bytes]);o.audioBlob=AU.blob;o.audioName=AU.name}return o}
+function thumbShot(){const k=220/Math.max(cv.width,cv.height),c=mk(cv.width*k,cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+function projName(){const t=S.lines.find(L=>L.g==='title');return(t&&t.text.trim())||(AU.name?AU.name.replace(/\.[^.]+$/,''):'')||'פרויקט ללא שם'}
+let persistAsked=false;
+async function saveLib(manual){if(CUR.saving){if(manual)toast('שומר…');return}CUR.saving=true;setSaveState('שומר…');
+ try{if(!CUR.id){CUR.id='p'+Date.now().toString(36);CUR.name=projName()}const data=await buildRecord();await dbPut({id:CUR.id,name:CUR.name,updated:Date.now(),thumb:thumbShot(),data});
+  CUR.dirty=false;try{localStorage.setItem('kliphon-last',CUR.id)}catch(e){}setSaveState('נשמר');if(manual)toast('נשמר במכשיר: '+CUR.name);
+  if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;navigator.storage.persist().catch(()=>{})}}
+ catch(e){console.warn(e);setSaveState('לא נשמר');if(manual)toast('לא הצלחתי לשמור במכשיר. אפשר לייצא לקובץ מתוך "הפרויקטים שלי"')}finally{CUR.saving=false}}
+$('#saveProj').onclick=()=>saveLib(true);
+function newProject(){pause();LOADING=true;try{S.layers=[];S.lines=[];selLayer=null;SEL.clear();selLine=null;AU.buf=null;AU.bytes=null;AU.blob=null;AU.peaks=null;AU.name='';S.dur=30;S.camKeys=[];gridBeats();P.t=0;
+ renderLayers();renderLines();syncLyrText();renderKeys();syncUI();fitTl();UN.st=[];UN.i=-1;pushUndo()}finally{LOADING=false}CUR.id=null;CUR.name='';CUR.dirty=false;setSaveState('');dirty=true}
+async function openLib(){let list=[];try{list=(await dbAll()).sort((a,b)=>b.updated-a.updated)}catch(e){console.warn(e)}
+ const box=h('div',{className:'plist'});
+ const row=r=>{const nm=h('div',{className:'nm',textContent:r.name}),bt=h('div',{className:'bt'});let delArm=false;
+  const del=h('button',{textContent:'מחיקה',on:{click:async()=>{if(!delArm){delArm=true;del.textContent='בטוח? הקשה נוספת מוחקת לצמיתות';return}await dbDel(r.id);if(CUR.id===r.id){CUR.id=null;setSaveState('')}openLib()}}});
+  bt.append(h('button',{className:'pri',textContent:'פתיחה',on:{click:async()=>{if(CUR.dirty&&CUR.id)await saveLib(false);closeModal();toast('פותח…');const rec=await dbGet(r.id);await loadProject(rec.data,rec);try{localStorage.setItem('kliphon-last',rec.id)}catch(e){}toast('נפתח: '+rec.name)}}}),
+   h('button',{textContent:'שינוי שם',on:{click:()=>{const inp=h('input',{type:'text',value:r.name,'aria-label':'שם הפרויקט'});nm.replaceChildren(inp);inp.focus();inp.select();const done=async()=>{const v=inp.value.trim()||r.name;const rec=await dbGet(r.id);rec.name=v;await dbPut(rec);if(CUR.id===r.id)CUR.name=v;openLib()};inp.onkeydown=e=>{if(e.key==='Enter')done()};inp.onblur=done}}}),
+   h('button',{textContent:'שכפול',on:{click:async()=>{const rec=await dbGet(r.id);rec.id='p'+Date.now().toString(36);rec.name=r.name+' · עותק';rec.updated=Date.now();await dbPut(rec);openLib()}}}),del);
+  return h('div',{className:'prow'+(CUR.id===r.id?' cur':'')},h('img',{src:r.thumb||'',alt:''}),h('div',null,nm,h('div',{className:'dt',textContent:new Date(r.updated).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'})+(CUR.id===r.id?' · פתוח עכשיו':'')}),bt))};
+ if(list.length)box.append(...list.map(row));else box.append(h('p',{textContent:'עדיין אין פרויקטים שמורים. כל שינוי נשמר אוטומטית במכשיר, וגם הכפתור "שמירה" שומר.'}));
+ $('#mBox').classList.add('wide');
+ modal('הפרויקטים שלי',[h('p',null,'הפרויקטים נשמרים בתוך המכשיר והדפדפן הזה, כולל התמונות והשיר. כדי להעביר פרויקט למכשיר אחר מייצאים אותו לקובץ.'),box],
+  [['פרויקט חדש',()=>{closeModal();if(CUR.dirty&&CUR.id)saveLib(false);newProject();toast('פרויקט חדש. מתחילים מתמונה ושיר')},true],['ייבוא מקובץ',()=>$('#fProj').click()],['ייצוא לקובץ',()=>exportFile()],['סגירה',closeModal]]);
+ $('#mBox').classList.add('wide')}
+$('#libBtn').onclick=openLib;
+
 /* ---------- undo ---------- */
 const UN={st:[],i:-1};
 const lprops=l=>({id:l.id,name:l.name,kind:l.kind,fit:l.fit,x:l.x,y:l.y,scale:l.scale,depth:l.depth,breathe:l.breathe,wind:l.wind,sway:l.sway,focus:l.focus||0,bob:l.bob||0,flick:l.flick||0,blur:l.blur,flip:l.flip,vis:l.vis,seed:l.seed,demo:!!l.demo});
 const snap=()=>JSON.stringify({aspect:S.aspect,dur:S.dur,bpm:S.bpm,style:S.style,styles:S.styles,motion:S.motion,mot:S.mot,camKeys:S.camKeys,fx:S.fx,exp:S.exp,lines:S.lines.map(L=>({id:L.id,text:L.text,s:L.s,e:L.e,wt:L.wt,a:L.a,who:L.who||null,auto:L.auto!==false,g:L.g||'',side:L.side||'',pos:L.pos||null})),layers:S.layers.map(lprops)});
 const LM=new Map();
-function pushUndo(){S.layers.forEach(l=>LM.set(l.id,l));const s=snap();if(UN.st[UN.i]===s)return;UN.st=UN.st.slice(0,UN.i+1);UN.st.push(s);if(UN.st.length>100)UN.st.shift();UN.i=UN.st.length-1}
+function pushUndo(){S.layers.forEach(l=>LM.set(l.id,l));const s=snap();if(UN.st[UN.i]===s)return;if(!LOADING&&UN.i>=0)markDirty();UN.st=UN.st.slice(0,UN.i+1);UN.st.push(s);if(UN.st.length>100)UN.st.shift();UN.i=UN.st.length-1}
 function restore(s){const o=JSON.parse(s);SEL.clear();selLine=null;if(o.styles)S.styles=JSON.parse(JSON.stringify(o.styles));S.aspect=o.aspect;S.dur=AU.buf?Math.round(AU.buf.duration*10)/10:o.dur;S.bpm=o.bpm;Object.assign(S.style,o.style);Object.assign(S.motion,o.motion);Object.assign(S.mot,o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx);Object.assign(S.exp,o.exp);
  S.lines=o.lines.map(L=>Object.assign({},L));S.layers=o.layers.filter(p=>LM.has(p.id)).map(p=>Object.assign(LM.get(p.id),p));if(selLayer&&!S.layers.includes(selLayer))selLayer=null;
  setCanvasRes(previewShort());fitStage();gridBeats();syncUI();loadFont();renderLayers();renderLines();syncLyrText();renderKeys();selInfo();dirty=true}
@@ -1114,17 +1169,18 @@ async function saveBlob(name,blob){if(DL){try{await DL.save({filename:name,data:
  const a=h('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
 function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
-$('#saveProj').onclick=async()=>{toast('אורז את הפרויקט…');const o=JSON.parse(snap());o.v=1;o.layers=S.layers.map(l=>Object.assign(lprops(l),{src:l.cv.toDataURL('image/png'),orig:l.orig!==l.cv?l.orig.toDataURL('image/png'):null}));
- if(AU.bytes){o.audio=b64(AU.bytes);o.audioName=AU.name}await saveBlob('lyric-clip-project.json',new Blob([JSON.stringify(o)],{type:'application/json'}))};
-$('#openProj').onclick=()=>$('#fProj').click();
-const imgFrom=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);res(c)};im.onerror=rej;im.src=src});
-$('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadProject(JSON.parse(await f.text()));toast('הפרויקט נפתח')}catch(err){console.warn(err);toast('הקובץ לא נראה כמו פרויקט של קליפון')}};
-async function loadProject(o){pause();
+async function exportFile(){toast('אורז את הפרויקט…');const o=JSON.parse(snap());o.v=1;o.layers=S.layers.map(l=>Object.assign(lprops(l),{src:l.cv.toDataURL('image/png'),orig:l.orig!==l.cv?l.orig.toDataURL('image/png'):null}));
+ if(AU.bytes){o.audio=b64(AU.bytes);o.audioName=AU.name}await saveBlob('lyric-clip-project.json',new Blob([JSON.stringify(o)],{type:'application/json'}))}
+
+const imgFrom=src=>new Promise((res,rej)=>{const im=new Image(),url=src instanceof Blob?URL.createObjectURL(src):src;im.onload=()=>{const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);if(url!==src)URL.revokeObjectURL(url);res(c)};im.onerror=rej;im.src=url});
+$('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadProject(JSON.parse(await f.text()));closeModal();toast('הפרויקט נפתח ונשמר ברשימת הפרויקטים');saveLib(false)}catch(err){console.warn(err);toast('הקובץ לא נראה כמו פרויקט של קליפון')}};
+async function loadProject(o,rec){pause();LOADING=true;try{
  const layers=[],idm={};for(const p of o.layers||[]){const cv=await imgFrom(p.src),orig=p.orig?await imgFrom(p.orig):cv;const id=nid();idm[p.id]=id;const l=Object.assign(newLayer(cv,p.name,p.kind),p,{id,cv,orig,ver:1,demo:false});delete l.src;l.thumb=thumb(cv);layers.push(l)}
  S.layers=layers;selLayer=null;S.aspect=o.aspect||'9:16';S.bpm=o.bpm||96;Object.assign(S.style,o.style||{});for(const k of ['chorus','title'])S.styles[k]=Object.assign({},S.styles[k],o.styles&&o.styles[k]||{});Object.assign(S.motion,o.motion||{});Object.assign(S.mot,{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx||{});Object.assign(S.exp,o.exp||{});
  S.lines=(o.lines||[]).map(L=>Object.assign({wt:null,a:''},L,{id:nid(),who:L.who!=null?idm[L.who]||null:null}));
- if(o.audio)await loadAudioBytes(unb64(o.audio),o.audioName||'שיר');else if(AU.buf){S.dur=Math.round(AU.buf.duration*10)/10;toast('הפרויקט נפתח, והשיר שטענת נשאר')}else{S.dur=o.dur||26;gridBeats()}
- P.t=o.startAt||0;setCanvasRes(previewShort());fitStage();syncUI();loadFont();renderLayers();renderLines();renderKeys();syncLyrText();fitTl();pushUndo();dirty=true}
+ if(o.audioBlob){await loadAudioBytes(await o.audioBlob.arrayBuffer(),o.audioName||'שיר',true);AU.blob=o.audioBlob}else if(o.audio)await loadAudioBytes(unb64(o.audio),o.audioName||'שיר',true);else if(AU.buf){S.dur=Math.round(AU.buf.duration*10)/10;toast('הפרויקט נפתח, והשיר שטענת נשאר')}else{S.dur=o.dur||26;gridBeats()}
+ P.t=o.startAt||0;setCanvasRes(previewShort());fitStage();syncUI();loadFont();renderLayers();renderLines();renderKeys();syncLyrText();fitTl();UN.st=[];UN.i=-1;pushUndo();dirty=true}finally{LOADING=false}
+ CUR.id=rec?rec.id:null;CUR.name=rec?rec.name:'';CUR.dirty=false;setSaveState(rec?'נשמר':'')}
 async function loadSample(quiet){try{const r=await fetch('samples/hanukkah.json');if(!r.ok)throw 0;await loadProject(await r.json());if(!quiet)toast('דוגמת החנוכייה נפתחה');return true}catch(e){if(!quiet)toast('הדוגמה לא נמצאה ליד האפליקציה');return false}}
 $('#sampleBtn').onclick=()=>loadSample(false);
 
@@ -1167,7 +1223,11 @@ function frame(){let t=now();
 loadDemo();gridBeats();buildFonts();syncUI();renderLayers();renderLines();renderKeys();syncLyrText();setCanvasRes(previewShort());fitStage();sizeTl();fitTl();pushUndo();loadFont();
 P.t=2.6;requestAnimationFrame(frame);
 let userActed=false;['pointerdown','keydown','drop'].forEach(ev=>addEventListener(ev,()=>{userActed=true},{once:true,capture:true}));
-if(location.protocol!=='file:')fetch('samples/hanukkah.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&!userActed&&!AU.buf)loadProject(j)}).catch(()=>{});
+(async()=>{let last=null;try{last=localStorage.getItem('kliphon-last')}catch(e){}
+ if(last){try{const rec=await dbGet(last);if(rec&&!userActed){await loadProject(rec.data,rec);toast('ממשיכים מאיפה שהפסקת: '+rec.name);return}}catch(e){}}
+ if(location.protocol!=='file:')fetch('samples/hanukkah.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&!userActed&&!AU.buf)loadProject(j)}).catch(()=>{})})();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('visibilitychange',()=>{if(document.hidden&&CUR.dirty&&!EXP.on)saveLib(false)});
 if(window.claude&&window.claude.use){
  window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
  window.claude.use('desktop').then(async d=>{try{if(d&&d.app&&d.app.dock){const c=mk(256,256),x=c.getContext('2d');x.fillStyle='#ff5a4e';rr(x,0,0,256,256,56);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(72,176);x.lineTo(72,80);x.lineTo(150,128);x.fill();x.fillStyle='#ffcf5c';rr(x,166,80,24,96,12);x.fill();d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}
