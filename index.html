@@ -198,7 +198,9 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <div class="row" id="noAud"><label>משך בשניות<input type="number" data-k="dur" min="3" max="900" step="1"></label><label>קצב לדקה<input type="number" data-k="bpm" min="40" max="220" step="1"></label></div>
     <h3>מילים</h3>
     <textarea id="lyrText" rows="6" placeholder="מדביקים כאן את המילים, כל שורה בקליפ בשורה נפרדת"></textarea>
-    <div class="row"><button id="bApply">עדכון השורות</button><button id="bSpread">פריסה לאורך השיר</button></div>
+    <div class="row"><button id="bApply" class="pri">עדכון השורות</button></div>
+    <div class="row"><button id="bSeq">סידור ברצף מהסמן</button><button id="bSpread">פריסה על כל השיר</button></div>
+    <p class="hint">מילים חדשות מסודרות ברצף, בקצב קריאה טבעי, מהנקודה שבה עומד הסמן. כדאי לעמוד על תחילת השירה לפני העדכון, ואחר כך לדייק בסנכרון בהקשה.</p>
     <h3>הזזת כל המילים</h3>
     <div class="row"><button id="allEarly">כל המילים 0.1 שנייה מוקדם</button><button id="allLate">כל המילים 0.1 שנייה מאוחר</button></div>
     <p class="hint">כדי לתקן שורה אחת: מנגנים, עוצרים ברגע הנכון ולוחצים על "התחלה כאן" או "סוף כאן" בסרגל שמתחת לתמונה. "חזרה על השורה" מנגן אותה שוב ושוב בזמן שמכוונים.</p>
@@ -476,7 +478,7 @@ function analyze(buf){
 async function loadAudioBytes(bytes,name){
  const c=actx();const buf=await c.decodeAudioData(bytes.slice(0));
  pause();AU.buf=buf;AU.bytes=bytes;AU.name=name;const a=analyze(buf);AU.peaks=a.peaks;AU.beats=a.beats;
- S.dur=Math.round(buf.duration*10)/10;P.t=0;updAudUI();fitTl();dirty=true}
+ S.dur=Math.round(buf.duration*10)/10;P.t=0;S.lines.forEach(L=>{if(L.e>S.dur){L.e=S.dur;if(L.s>S.dur-.3)L.s=Math.max(0,S.dur-.3)}});updAudUI();fitTl();pushUndo();dirty=true}
 function updAudUI(){$('#audName').textContent=AU.buf?AU.name+' · '+fmt(AU.buf.duration):'ללא שיר, הדגמה שקטה';$('#noAud').style.display=AU.buf?'none':'';
  $('#beatInfo').textContent=AU.buf?`זוהו ${AU.beats.length} פעימות בשיר.`:`בלי שיר, הפעימות נוצרות לפי קצב של ${S.bpm} לדקה.`}
 
@@ -770,7 +772,7 @@ tl.addEventListener('dblclick',e=>{const r=tl.getBoundingClientRect(),x=e.client
  const L=S.lines.find(L=>x>=tx(L.s)&&x<=tx(L.e));if(L){focusLine(L);return}seek(tlT(x));opNew()});
 /* ---------- edit operations ---------- */
 function sortLines(){S.lines.sort((a,b)=>a.s-b.s)}
-function after(msg){sortLines();renderLines();syncLyrText();pushUndo();selInfo();dirty=true;if(msg)toast(msg)}
+function after(msg,keepAuto){if(!keepAuto)SEL.forEach(L=>L.auto=false);sortLines();renderLines();syncLyrText();pushUndo();selInfo();dirty=true;if(msg)toast(msg)}
 function selOrCur(){if(SEL.size)return[...SEL].sort((a,b)=>a.s-b.s);const L=curLine();return L?[L]:[]}
 function moveGroup(g,dt){const mn=Math.min(...g.map(L=>L.s)),mx=Math.max(...g.map(L=>L.e));dt=clamp(dt,-mn,S.dur-mx);for(const L of g){L.s+=dt;L.e+=dt;if(L.wt)L.wt=L.wt.map(v=>Number.isFinite(v)?v+dt:v)}return dt}
 const cloneL=L=>({id:nid(),text:L.text,s:L.s,e:L.e,wt:L.wt?L.wt.slice():null,a:L.a||'',who:L.who||null});
@@ -887,7 +889,7 @@ function demoChar(){const c=mk(900,1300),g=c.getContext('2d');const body=g.creat
  return c}
 function loadDemo(){S.layers=[newLayer(demoBG(),'הדגמה · עיר בלילה','bg',{demo:true,depth:.15}),newLayer(demoChar(),'הדגמה · דמות','char',{demo:true,depth:.7,scale:.82,y:.12,wind:.35,breathe:.6,sway:.25})];
  const D=[['עוד לילה אחד ברחובות של העיר',1.0,4.6],['האורות מדברים אליי בשקט',4.8,8.4],['ואני מחפשת את הקול שלך',8.6,12.2],['בין השורות של השיר',12.4,15.6],['תשאיר לי אור',16.0,18.4],['תשאיר לי אור',18.6,21.0],['עד שהבוקר יחזור',21.4,25.0]];
- S.lines=D.map(([text,s,e])=>({id:nid(),text,s,e,wt:null,a:''}))}
+ S.lines=D.map(([text,s,e])=>({id:nid(),text,s,e,wt:null,a:'',auto:true}))}
 
 /* ---------- UI ---------- */
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3200)}
@@ -949,12 +951,18 @@ function renderLines(){const box=$('#lineList'),opts=[['','כניסה לפי ה�
    h('div',{className:'m'},h('span',null,String(i+1)),ts,h('span',null,'עד'),te,sel,who,h('button',{textContent:'×',title:'מחיקה',on:{click:()=>{S.lines=S.lines.filter(x=>x!==L);renderLines();syncLyrText();pushUndo();dirty=true}}})));
   n._L=L;return n}))}
 function syncLyrText(){$('#lyrText').value=S.lines.map(L=>L.text).join('\n')}
-function spread(){const n=S.lines.length;if(!n)return;const a=.5,b=S.dur-.5,step=(b-a)/n;S.lines.forEach((L,i)=>{L.s=a+i*step;L.e=a+(i+1)*step-.15;L.wt=null})}
-$('#bApply').onclick=()=>{const rows=$('#lyrText').value.split('\n').map(s=>s.trim()).filter(Boolean);const had=S.lines.length;
- S.lines=rows.map((t,i)=>{const o=S.lines[i];if(o){if(o.text!==t){o.text=t;if(o.wt&&o.wt.length!==wordsOf(o).length)o.wt=null}return o}return{id:nid(),text:t,s:0,e:0,wt:null,a:''}});
- const bad=S.lines.some(L=>!(L.e>L.s));if(!had||bad){if(had){let t=Math.max(...S.lines.filter(L=>L.e>L.s).map(L=>L.e),0)+.2;S.lines.forEach(L=>{if(!(L.e>L.s)){L.s=t;L.e=Math.min(S.dur,t+3);t+=3.2}})}else spread()}
- renderLines();pushUndo();dirty=true;toast(`${S.lines.length} שורות מוכנות`)};
-$('#bSpread').onclick=()=>{spread();renderLines();pushUndo();dirty=true};
+function seqLayout(lines,t0){if(!lines.length)return;let t=clamp(t0,0,Math.max(0,S.dur-1));const ds=lines.map(L=>clamp(.42*wordsOf(L).length+.8,1.6,6)),need=ds.reduce((a,b)=>a+b+.25,0),room=S.dur-t-.2,f=need>room?Math.max(.3,room/need):1;
+ lines.forEach((L,i)=>{const d=ds[i]*f;L.s=t;L.e=Math.min(S.dur,t+d);L.wt=null;L.auto=true;t=L.e+.25*f})}
+function spread(){const n=S.lines.length;if(!n)return;const a=.5,b=S.dur-.5,step=(b-a)/n;S.lines.forEach((L,i)=>{L.s=a+i*step;L.e=a+(i+1)*step-.15;L.wt=null;L.auto=true})}
+$('#bApply').onclick=()=>{const rows=$('#lyrText').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!rows.length)return toast('אין מילים בתיבה');
+ const old=S.lines,allAuto=old.every(L=>L.auto!==false);
+ if(allAuto){const t0=P.t>.2?P.t:(old[0]?old[0].s:.5);S.lines=rows.map(t=>({id:nid(),text:t,s:0,e:0,wt:null,a:'',who:null,auto:true}));seqLayout(S.lines,t0);
+  SEL.clear();after(`${S.lines.length} שורות סודרו ברצף מ־${fmt(t0)}. עכשיו מסנכרנים בהקשה, או מזיזים לתחילת השירה עם "התחלה מהסמן"`);return}
+ S.lines=rows.map((t,i)=>{const o=old[i];if(o){if(o.text!==t){o.text=t;if(o.wt&&o.wt.length!==wordsOf(o).length)o.wt=null}return o}return{id:nid(),text:t,s:0,e:0,wt:null,a:'',who:null,auto:true}});
+ const fresh=S.lines.filter(L=>!(L.e>L.s));if(fresh.length){const last=Math.max(0,...S.lines.filter(L=>L.e>L.s).map(L=>L.e));seqLayout(fresh,last+.3)}
+ after(`${S.lines.length} שורות מוכנות. שורות שכבר תוזמנו נשארו במקומן`)};
+$('#bSeq').onclick=()=>{if(!S.lines.length)return;seqLayout(S.lines,P.t);after('השורות סודרו ברצף מהסמן')};
+$('#bSpread').onclick=()=>{spread();after('השורות נפרסו על כל השיר')};
 $('#bAudio').onclick=()=>$('#fAud').click();$('#songTop').onclick=()=>$('#fAud').click();
 async function loadAudioFile(f){try{toast('טוען ומנתח את השיר…');await loadAudioBytes(await f.arrayBuffer(),f.name);toast('השיר נטען: '+f.name+'. עכשיו אפשר לסנכרן מילים בלשונית המילים')}catch(err){console.warn(err);toast('לא הצלחתי לפענח את הקובץ. נסו קובץ MP3 או WAV')}}
 $('#fAud').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadAudioFile(f)};
@@ -976,10 +984,10 @@ function startSync(){if(!S.lines.length)return toast('קודם מוסיפים ש
 function stopSync(){if(!SY.on)return;SY.on=false;pause();document.body.classList.remove('syncing');$('#hud').hidden=true;$('#bSync').textContent='התחלת סנכרון';
  S.lines.forEach(L=>{delete L._ended;if(!(L.e>L.s+.1))L.e=Math.min(S.dur,L.s+2.5);if(L.wt&&!L.wt.every(Number.isFinite))L.wt=null});renderLines();pushUndo();dirty=true}
 function endPrev(t){if(SY.li>0){const p=S.lines[SY.li-1];if(!p._ended)p.e=Math.max(p.s+.2,t-.03)}}
-function tap(){if(!SY.on)return;const t=now(),L=S.lines[SY.li];if(!L)return stopSync();
+function tap(){if(!SY.on)return;const t=now(),L=S.lines[SY.li];if(!L){toast('כל השורות סונכרנו. אסקייפ לסיום');return}
  if(SY.mode==='line'){endPrev(t);const os=L.s,oe=L.e;L.s=t;L.e=Math.max(t+1.5,L.e);L.wt=null;SY.li++}
  else{const n=wordsOf(L).length;if(SY.wi===0){endPrev(t);L.s=t;L.wt=new Array(n).fill(null)}L.wt[SY.wi]=t;SY.wi++;L.e=t+.7;if(SY.wi>=n){SY.li++;SY.wi=0}}
- L._tk=null;dirty=true;updHud();if(SY.li>=S.lines.length&&SY.wi===0)setTimeout(()=>{toast('הסנכרון הושלם');},300)}
+ L.auto=false;L._tk=null;dirty=true;updHud();if(SY.li>=S.lines.length&&SY.wi===0)setTimeout(()=>{toast('הסנכרון הושלם');},300)}
 function markEnd(){if(!SY.on)return;const t=now();const L=SY.wi>0?S.lines[SY.li]:S.lines[SY.li-1];if(L){L.e=Math.max(L.s+.2,t);L._ended=true;dirty=true}}
 function updHud(){const L=S.lines[SY.li];if(!L){$('#hudWord').textContent='סיימנו! אסקייפ לשמירה';$('#hudSub').textContent='';return}
  $('#hudSub').textContent=`שורה ${SY.li+1} מתוך ${S.lines.length} · הבא:`;$('#hudWord').textContent=SY.mode==='line'?L.text:wordsOf(L)[SY.wi]||''}
@@ -991,8 +999,8 @@ const ADJ={loop:false};
 function curLine(){const t=now();if(SEL.size===1)return[...SEL][0];return S.lines.find(L=>t>=L.s-.25&&t<=L.e+.1)||S.lines.find(L=>L.s>t&&L.s-t<3)||selLine||S.lines.find(L=>L.s>t)||S.lines[S.lines.length-1]}
 function shiftLine(L,d){if(!L)return;const os=L.s,oe=L.e;L.s=clamp(L.s+d,0,S.dur-.2);L.e=clamp(L.e+d,L.s+.2,S.dur);if(L.wt)L.wt=L.wt.map(v=>Number.isFinite(v)?v+(L.s-os):v);dirty=true}
 function adjDone(L,msg){selLine=L;renderLines();pushUndo();dirty=true;if(msg)toast(msg)}
-$('#adjStart').onclick=()=>{const L=curLine();if(!L)return;const t=now(),os=L.s,oe=L.e;L.s=clamp(t,0,L.e-.2);rescaleWT(L,os,oe);adjDone(L,'תחילת השורה: '+fmt(L.s))};
-$('#adjEnd').onclick=()=>{const L=curLine();if(!L)return;const t=now(),os=L.s,oe=L.e;L.e=clamp(t,L.s+.2,S.dur);rescaleWT(L,os,oe);adjDone(L,'סוף השורה: '+fmt(L.e))};
+$('#adjStart').onclick=()=>{const L=curLine();if(!L)return;L.auto=false;const t=now(),os=L.s,oe=L.e;L.s=clamp(t,0,L.e-.2);rescaleWT(L,os,oe);adjDone(L,'תחילת השורה: '+fmt(L.s))};
+$('#adjEnd').onclick=()=>{const L=curLine();if(!L)return;L.auto=false;const t=now(),os=L.s,oe=L.e;L.e=clamp(t,L.s+.2,S.dur);rescaleWT(L,os,oe);adjDone(L,'סוף השורה: '+fmt(L.e))};
 $('#adjEarly').onclick=()=>{const L=curLine();shiftLine(L,-.1);adjDone(L)};
 $('#adjLate').onclick=()=>{const L=curLine();shiftLine(L,.1);adjDone(L)};
 $('#adjLoop').onclick=()=>{ADJ.loop=!ADJ.loop;$('#adjLoop').classList.toggle('on',ADJ.loop);if(ADJ.loop){const L=curLine();if(L){selLine=L;markLine();seek(Math.max(0,L.s-.8));play()}}};
@@ -1053,10 +1061,10 @@ function renderKeys(){const box=$('#keyList');if(!box)return;
 /* ---------- undo ---------- */
 const UN={st:[],i:-1};
 const lprops=l=>({id:l.id,name:l.name,kind:l.kind,fit:l.fit,x:l.x,y:l.y,scale:l.scale,depth:l.depth,breathe:l.breathe,wind:l.wind,sway:l.sway,focus:l.focus||0,bob:l.bob||0,flick:l.flick||0,blur:l.blur,flip:l.flip,vis:l.vis,seed:l.seed,demo:!!l.demo});
-const snap=()=>JSON.stringify({aspect:S.aspect,dur:S.dur,bpm:S.bpm,style:S.style,motion:S.motion,mot:S.mot,camKeys:S.camKeys,fx:S.fx,exp:S.exp,lines:S.lines.map(L=>({id:L.id,text:L.text,s:L.s,e:L.e,wt:L.wt,a:L.a,who:L.who||null})),layers:S.layers.map(lprops)});
+const snap=()=>JSON.stringify({aspect:S.aspect,dur:S.dur,bpm:S.bpm,style:S.style,motion:S.motion,mot:S.mot,camKeys:S.camKeys,fx:S.fx,exp:S.exp,lines:S.lines.map(L=>({id:L.id,text:L.text,s:L.s,e:L.e,wt:L.wt,a:L.a,who:L.who||null,auto:L.auto!==false})),layers:S.layers.map(lprops)});
 const LM=new Map();
 function pushUndo(){S.layers.forEach(l=>LM.set(l.id,l));const s=snap();if(UN.st[UN.i]===s)return;UN.st=UN.st.slice(0,UN.i+1);UN.st.push(s);if(UN.st.length>100)UN.st.shift();UN.i=UN.st.length-1}
-function restore(s){const o=JSON.parse(s);SEL.clear();selLine=null;S.aspect=o.aspect;S.dur=o.dur;S.bpm=o.bpm;Object.assign(S.style,o.style);Object.assign(S.motion,o.motion);Object.assign(S.mot,o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx);Object.assign(S.exp,o.exp);
+function restore(s){const o=JSON.parse(s);SEL.clear();selLine=null;S.aspect=o.aspect;S.dur=AU.buf?Math.round(AU.buf.duration*10)/10:o.dur;S.bpm=o.bpm;Object.assign(S.style,o.style);Object.assign(S.motion,o.motion);Object.assign(S.mot,o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx);Object.assign(S.exp,o.exp);
  S.lines=o.lines.map(L=>Object.assign({},L));S.layers=o.layers.filter(p=>LM.has(p.id)).map(p=>Object.assign(LM.get(p.id),p));if(selLayer&&!S.layers.includes(selLayer))selLayer=null;
  setCanvasRes(previewShort());fitStage();gridBeats();syncUI();loadFont();renderLayers();renderLines();syncLyrText();renderKeys();selInfo();dirty=true}
 function undo(){if(UN.i>0){UN.i--;restore(UN.st[UN.i]);toast('בוטל')}else toast('אין עוד מה לבטל')}function redo(){if(UN.i<UN.st.length-1){UN.i++;restore(UN.st[UN.i]);toast('שוחזר')}}
@@ -1076,8 +1084,8 @@ $('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 async function loadProject(o){pause();
  const layers=[],idm={};for(const p of o.layers||[]){const cv=await imgFrom(p.src),orig=p.orig?await imgFrom(p.orig):cv;const id=nid();idm[p.id]=id;const l=Object.assign(newLayer(cv,p.name,p.kind),p,{id,cv,orig,ver:1,demo:false});delete l.src;l.thumb=thumb(cv);layers.push(l)}
  S.layers=layers;selLayer=null;S.aspect=o.aspect||'9:16';S.bpm=o.bpm||96;Object.assign(S.style,o.style||{});Object.assign(S.motion,o.motion||{});Object.assign(S.mot,{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx||{});Object.assign(S.exp,o.exp||{});
- S.lines=(o.lines||[]).map(L=>Object.assign({wt:null,a:''},L,{id:nid(),who:L.who!=null?idm[L.who]||null:null}));AU.buf=null;AU.peaks=null;AU.bytes=null;S.dur=o.dur||26;
- if(o.audio)await loadAudioBytes(unb64(o.audio),o.audioName||'שיר');else gridBeats();
+ S.lines=(o.lines||[]).map(L=>Object.assign({wt:null,a:''},L,{id:nid(),who:L.who!=null?idm[L.who]||null:null}));
+ if(o.audio)await loadAudioBytes(unb64(o.audio),o.audioName||'שיר');else if(AU.buf){S.dur=Math.round(AU.buf.duration*10)/10;toast('הפרויקט נפתח, והשיר שטענת נשאר')}else{S.dur=o.dur||26;gridBeats()}
  P.t=o.startAt||0;setCanvasRes(previewShort());fitStage();syncUI();loadFont();renderLayers();renderLines();renderKeys();syncLyrText();fitTl();pushUndo();dirty=true}
 async function loadSample(quiet){try{const r=await fetch('samples/hanukkah.json');if(!r.ok)throw 0;await loadProject(await r.json());if(!quiet)toast('דוגמת החנוכייה נפתחה');return true}catch(e){if(!quiet)toast('הדוגמה לא נמצאה ליד האפליקציה');return false}}
 $('#sampleBtn').onclick=()=>loadSample(false);
@@ -1110,7 +1118,8 @@ function frame(){let t=now();
 /* ---------- init ---------- */
 loadDemo();gridBeats();buildFonts();syncUI();renderLayers();renderLines();renderKeys();syncLyrText();setCanvasRes(previewShort());fitStage();sizeTl();fitTl();pushUndo();loadFont();
 P.t=2.6;requestAnimationFrame(frame);
-if(location.protocol!=='file:')loadSample(true);
+let userActed=false;['pointerdown','keydown','drop'].forEach(ev=>addEventListener(ev,()=>{userActed=true},{once:true,capture:true}));
+if(location.protocol!=='file:')fetch('samples/hanukkah.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&!userActed&&!AU.buf)loadProject(j)}).catch(()=>{});
 if(window.claude&&window.claude.use){
  window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
  window.claude.use('desktop').then(async d=>{try{if(d&&d.app&&d.app.dock){const c=mk(256,256),x=c.getContext('2d');x.fillStyle='#ff5a4e';rr(x,0,0,256,256,56);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(72,176);x.lineTo(72,80);x.lineTo(150,128);x.fill();x.fillStyle='#ffcf5c';rr(x,166,80,24,96,12);x.fill();d.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}
