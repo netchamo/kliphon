@@ -183,12 +183,13 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <h3>בונים את הסצנה משכבות</h3>
     <button class="big ai" id="bAI"><b>תמונה אחת ← הפרדה אוטומטית</b><span>בינה מלאכותית מפרידה דמות מהרקע וממלאת את החור</span></button>
     <button class="big" id="bBG"><b>הוספת רקע</b><span>תמונת רקע נקייה, בלי דמויות</span></button>
+    <button class="big" id="bOV"><b>הוספת כיתוב או לוגו</b><span>שם השיר מעוצב, על רקע אחיד שאפשר להסיר, עם זמן הופעה</span></button>
     <button class="big" id="bCH"><b>הוספת דמות או אובייקט</b><span>תמונה שקופה, או על רקע ירוק או לבן אחיד</span></button>
     <p class="hint">הכי איכותי: ליצור את הרקע והדמויות בנפרד בכלי הבינה המלאכותית, ולהעלות כאן כשכבות. עומק גבוה יותר זז יותר בתנועת המצלמה.</p>
     <div id="layerList"></div>
     <div class="props" id="layerProps" hidden>
      <div class="row"><input type="text" id="lName" aria-label="שם השכבה"></div>
-     <div class="row"><div class="seg" id="lKind"><button data-v="bg">רקע</button><button data-v="char">דמות</button></div></div>
+     <div class="row"><div class="seg" id="lKind"><button data-v="bg">רקע</button><button data-v="char">דמות</button><button data-v="over">כיתוב</button></div></div>
      <label class="ctl">עומק<input type="range" data-lk="depth" min="0" max="1" step=".01"><output></output></label>
      <label class="ctl">גודל<input type="range" data-lk="scale" min=".2" max="3" step=".01"><output></output></label>
      <label class="ctl">אופקי<input type="range" data-lk="x" min="-.7" max=".7" step=".005"><output></output></label>
@@ -199,10 +200,17 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
  <label class="ctl">הגדלה כששר<input type="range" data-lk="focus" min="0" max=".5" step=".01"><output></output></label>
      <label class="ctl">קפיצה בקצב<input type="range" data-lk="bob" min="0" max="1" step=".01"><output></output></label>
      <label class="ctl">הבהוב אור<input type="range" data-lk="flick" min="0" max="1" step=".01"><output></output></label>
+     <label class="ctl">הצללה<input type="range" data-lk="shadow" min="0" max="1" step=".01"><output></output></label>
+     <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="lTimed" style="flex:none;width:20px;height:20px"><span>מופיעה רק בזמן מסוים</span></label>
+     <div id="lTimeBox"><div class="row"><label>מ־<input type="text" id="lT0" style="direction:ltr;text-align:center"></label><label>עד<input type="text" id="lT1" style="direction:ltr;text-align:center"></label></div>
+      <label class="ctl">מעבר רך<input type="range" data-lk="fade" min="0" max="2" step=".05"><output></output></label>
+      <div class="row"><button id="lIntro">מההתחלה עד שהמילים מתחילות</button></div>
+      <p class="hint">את הזמן אפשר גם לגרור בציר הזמן, בפס הזהוב שמעל השורות.</p></div>
      <label class="ctl">טשטוש<input type="range" data-lk="blur" min="0" max="1" step=".01"><output></output></label>
      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-lk="flip" style="flex:none;width:20px;height:20px"> <span>היפוך מראה</span></label>
      <h3>ניקוי רקע אחיד</h3>
      <label class="ctl">רגישות<input type="range" id="kTol" min="4" max="70" step="1" value="24"><output>24</output></label>
+     <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="kGlobal" style="flex:none;width:20px;height:20px"><span>הסרה מכל התמונה, גם מתוך האותיות. מתאים לכיתוב ולוגו</span></label>
      <div class="row"><button id="bKey">הסרת רקע אחיד</button><button id="bOrig">שחזור מקור</button></div>
      <div class="row"><button id="lUp" title="קדימה">קדימה</button><button id="lDown">אחורה</button><button id="lDup">שכפול</button><button id="lDel">מחיקה</button></div>
     </div>
@@ -252,6 +260,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <label class="ctl">ריווח שורות<input type="range" data-k="style.lh" min=".8" max="1.8" step=".01"><output></output></label>
     <label class="ctl">ריווח אותיות<input type="range" data-k="style.ls" min="-10" max="40" step="1"><output></output></label>
     <h3>צבע ואפקט</h3>
+    <label class="ctl c2" style="grid-template-columns:92px minmax(0,1fr)"><span>מרקם מילוי</span><select data-k="style.fillTex" aria-label="מרקם מילוי"><option value="none">צבע רגיל</option><option value="parch">קלף מוזהב</option><option value="light">קלף בהיר, נוח לקריאה</option><option value="gold">זהב עתיק</option></select></label>
     <div class="ctl c2"><span>צבע</span><input type="color" data-k="style.color"><label class="row" style="margin:0"><input type="checkbox" data-k="style.grad" style="flex:none;width:18px;height:18px"><span>מעבר צבע</span><input type="color" data-k="style.grad2" style="flex:none"></label></div>
     <div class="ctl c2"><span>הדגשה</span><input type="color" data-k="style.hi"><span class="hint" style="margin:0">צבע המילה הנשמעת</span></div>
     <label class="ctl">קו מתאר<input type="range" data-k="style.stroke" min="0" max="12" step=".5"><output></output></label>
@@ -314,10 +323,12 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <label class="ctl">חלקיקים<input type="range" data-k="mot.parts" min="0" max="1.5" step=".01"><output></output></label>
     <label class="ctl">תנועת המילים<input type="range" data-k="mot.text" min="0" max="1.5" step=".01"><output></output></label>
     <h3>מצלמה</h3>
+    <label class="ctl">זום כללי<input type="range" data-k="motion.baseZoom" min="1" max="1.6" step=".01"><output></output></label>
+    <p class="hint">זום כללי מגדיל את התמונה לאורך כל הקליפ, כדי שיהיה יותר מקום למילים על הקיר. "זום פנימה" למטה מוסיף עליו כשהמצלמה עוקבת אחרי המילים.</p>
     <div class="chips" data-ck="motion.cam" data-src="CAMS"></div>
     <div id="camFollow">
      <p class="hint">בפתיח רואים את כל התמונה. כשהשירה מתחילה המצלמה נכנסת מעט ונוטה לצד של המילים, ועוברת לצד השני כשהמילים עוברות.</p>
-     <label class="ctl">זום פנימה<input type="range" data-k="motion.fz" min="1" max="1.35" step=".005"><output></output></label>
+     <label class="ctl">זום פנימה<input type="range" data-k="motion.fz" min="1" max="1.6" step=".005"><output></output></label>
      <label class="ctl">נטייה לצד<input type="range" data-k="motion.lean" min="0" max="1" step=".01"><output></output></label>
      <label class="ctl">נטייה אנכית<input type="range" data-k="motion.fy" min="-1" max="1" step=".01"><output></output></label>
      <label class="ctl">זמן מעבר<input type="range" data-k="motion.ftr" min=".3" max="5" step=".1"><output></output></label>
@@ -468,6 +479,8 @@ const LAYERPOS={front:'לפני הדמות',behind:'מאחורי הדמות',mix
 const AREA={center:'מרכז',alt:'ימין ושמאל לסירוגין',split:'שורה מפוצלת לשני הצדדים',right:'רק בצד ימין',left:'רק בצד שמאל'};
 const VOC={IN,EMPH,OUT,CAMS,PARTS,GRADES,LAYERPOS,AREA};
 const KITS=[
+ {n:'קלף מוזהב',bg:'linear-gradient(135deg,#1e1a16,#c48d48 55%,#f7e9c9)',f:'Frank Ruhl Libre',style:{font:'Frank Ruhl Libre',weight:700,fillTex:'parch',grad:false,hi:'#fff6dc',glow:10,glowColor:'#ffb04a',stroke:0,shadow:.55,extrude:.15,extrudeColor:'#3a2410',emph:'karaoke',emphAmt:.6,emphSoft:.6}},
+ {n:'קלף בהיר',bg:'linear-gradient(135deg,#3a2c1c,#f7ecd6)',f:'Frank Ruhl Libre',style:{font:'Frank Ruhl Libre',weight:600,fillTex:'light',grad:false,hi:'#ffffff',glow:8,glowColor:'#ffcf80',stroke:0,shadow:.6,extrude:.1,extrudeColor:'#3a2410',emph:'karaoke',emphAmt:.5,emphSoft:.7}},
  {n:'לילה בעיר',bg:'linear-gradient(135deg,#3a1749,#ff8a5c)',f:'Secular One',style:{font:'Secular One',weight:400,size:118,color:'#ffffff',hi:'#ffcf5c',grad:false,glow:22,glowColor:'#ff4d8d',stroke:0,shadow:.35,layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',emph:'karaoke',outA:'blur',ls:0},motion:{cam:'float',beatZoom:.35,shake:0},fx:{part:'dust',grade:'dream',leak:.3}},
  {n:'ניאון',bg:'linear-gradient(135deg,#120022,#ff2bd6)',f:'Rubik',style:{font:'Rubik',weight:700,size:104,color:'#fff3fb',hi:'#7cf9ff',grad:false,glow:46,glowColor:'#ff2bd6',stroke:0,shadow:0,layer:'front',unit:'letter',reveal:'sung',inA:'neon',emph:'glow',outA:'fade',ls:4},motion:{cam:'orbit',beatZoom:.5,shake:0},fx:{part:'none',grade:'cool',leak:.15}},
  {n:'בלדה רכה',bg:'linear-gradient(135deg,#5b3a2a,#ffd7a8)',f:'Frank Ruhl Libre',style:{font:'Frank Ruhl Libre',weight:400,size:100,color:'#fff8ef',hi:'#ffd7a8',grad:false,glow:12,glowColor:'#ffb36b',stroke:0,shadow:.4,layer:'behind',unit:'word',reveal:'sung',inA:'blur',emph:'karaoke',outA:'up',ls:0},motion:{cam:'push',beatZoom:0,shake:0},fx:{part:'bokeh',grade:'warm',leak:.4}},
@@ -479,8 +492,8 @@ const KITS=[
 
 /* ---------- state ---------- */
 const S={aspect:'9:16',dur:26,bpm:96,lines:[],layers:[],
- style:{font:'Secular One',weight:400,size:118,lh:1.1,ls:0,width:.82,color:'#ffffff',hi:'#ffcf5c',grad:false,grad2:'#ff8a5c',stroke:0,strokeColor:'#14101a',glow:22,glowColor:'#ff4d8d',shadow:.35,pos:'center',align:'center',ox:0,oy:-.07,area:'center',sideW:.27,sideX:.15,sideY:.36,hold:false,holdMode:'',emphAmt:1,emphSoft:0,hollow:false,extrude:0,extrudeColor:'#5a2e0c',layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',inDur:.5,stagger:.05,emph:'karaoke',outA:'blur',outDur:.4},
- motion:{textCam:true,textDepthAuto:true,textDepth:.3,cam:'float',amt:.6,speed:1,beatZoom:0,shake:0,dim:.5,fz:1.08,lean:.7,fy:0,ftr:1.8,intro:true,outro:true,drift:0},
+ style:{font:'Secular One',weight:400,size:118,lh:1.1,ls:0,width:.82,color:'#ffffff',hi:'#ffcf5c',grad:false,grad2:'#ff8a5c',stroke:0,strokeColor:'#14101a',glow:22,glowColor:'#ff4d8d',shadow:.35,pos:'center',align:'center',ox:0,oy:-.07,fillTex:'none',area:'center',sideW:.27,sideX:.15,sideY:.36,hold:false,holdMode:'',emphAmt:1,emphSoft:0,hollow:false,extrude:0,extrudeColor:'#5a2e0c',layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',inDur:.5,stagger:.05,emph:'karaoke',outA:'blur',outDur:.4},
+ motion:{baseZoom:1,textCam:true,textDepthAuto:true,textDepth:.3,cam:'float',amt:.6,speed:1,beatZoom:0,shake:0,dim:.5,fz:1.08,lean:.7,fy:0,ftr:1.8,intro:true,outro:true,drift:0},
  mot:{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},camKeys:[],
  fx:{part:'dust',dens:.6,partFront:.4,grade:'dream',gradeAmt:.5,leak:.3,vig:.55,grain:.2,clean:true},
  exp:{res:'1080',fps:'30'}};
@@ -545,8 +558,8 @@ function followKeys(){const m=S.motion,K=[{t:0,z:1,x:0,y:0}];let prev=K[0];
 const KP={active:false,sel:null};
 function camera(t){const M=S.mot,k=M.all*M.cam,m=S.motion;let c;
  if(m.cam==='follow'||m.cam==='keys'){let v;if(m.cam==='keys'&&KP.active&&!P.playing)v={z:+$('#kz').value,x:+$('#kx').value,y:+$('#ky').value};else{const K=m.cam==='follow'?followKeys():S.camKeys;v=K.length?keyAt(K,t):{z:1,x:0,y:0}}
-  c={z:v.z,x:-v.x*(v.z-1)/2,y:-v.y*(v.z-1)/2}}
- else c=presetCam(t);
+  const zz=v.z*(m.baseZoom||1);c={z:zz,x:-v.x*(zz-1)/2,y:-v.y*(zz-1)/2}}
+ else{c=presetCam(t);c.z*=(m.baseZoom||1)}
  if(m.drift>0){const T=t*m.speed;c.x+=Math.sin(T*.35)*.01*m.drift;c.y+=Math.cos(T*.27)*.007*m.drift;c.z+=.02*m.drift}
  return{z:1+(c.z-1)*k,x:c.x*k,y:c.y*k}}
 function presetCam(t){const m=S.motion,a=m.amt,T=t*m.speed,p=clamp(t/Math.max(1,S.dur),0,1);
@@ -628,7 +641,15 @@ function aOut(n,p,u,fs){const o={a:1,dx:0,dy:0,s:1,r:0,b:0,clip:1,clipS:0};if(p<
  case 'wipe':o.clipS=e;break}
  return o}
 function mixHex(a,b,t){if(!/^#[0-9a-f]{6}$/i.test(a)||!/^#[0-9a-f]{6}$/i.test(b))return t<.5?a:b;const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),m=(s)=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t);return'#'+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1)}
-function baseFill(g,y,fs){const st=S.style;if(!st.grad)return st.color;const gr=g.createLinearGradient(0,y-fs*.8,0,y+fs*.12);gr.addColorStop(0,st.color);gr.addColorStop(1,st.grad2);return gr}
+const TEX={},TPAT={};
+function texCanvas(kind){if(TEX[kind])return TEX[kind];const N=512,c=mk(N,N),x=c.getContext('2d');
+ const pal={parch:['#f7e9c9','#e4c088','#c48d48'],light:['#fffdf6','#f7ecd6','#ead6ae'],gold:['#fff3c0','#efc155','#b07a26']}[kind]||['#fff','#eee','#ddd'];
+ const gr=x.createLinearGradient(0,0,0,N);gr.addColorStop(0,pal[0]);gr.addColorStop(.55,pal[1]);gr.addColorStop(1,pal[2]);x.fillStyle=gr;x.fillRect(0,0,N,N);
+ const dk=kind==='light'?.45:1;
+ for(let i=0;i<80;i++){const cx=rnd(i)*N,cy=rnd(i*7)*N,r=20+rnd(i*3)*90,g2=x.createRadialGradient(cx,cy,0,cx,cy,r);g2.addColorStop(0,`rgba(150,95,40,${(.05+rnd(i*5)*.1)*dk})`);g2.addColorStop(1,'rgba(150,95,40,0)');x.fillStyle=g2;x.fillRect(0,0,N,N)}
+ const n=kind==='light'?1100:2800;for(let i=0;i<n;i++){const a=rnd(i*1.7+.3),sz=.6+rnd(i*4.1)*1.9;x.fillStyle=`rgba(${70+a*40|0},${45+a*25|0},20,${(.15+rnd(i*2.9)*.55)*dk})`;x.fillRect(rnd(i*5.3)*N,rnd(i*8.9)*N,sz,sz)}
+ TEX[kind]=c;return c}
+function baseFill(g,y,fs,x){const st=S.style;if(st.fillTex&&st.fillTex!=='none'){const c=texCanvas(st.fillTex);const p=g.createPattern(c,'repeat'),k=fs/170;if(p.setTransform)p.setTransform(new DOMMatrix().translate(x||0,y-fs*.85).scale(k,k));return p}if(!st.grad)return st.color;const gr=g.createLinearGradient(0,y-fs*.8,0,y+fs*.12);gr.addColorStop(0,st.color);gr.addColorStop(1,st.grad2);return gr}
 function paint(g,txt,x,y,dir,align,fs,o){const st=S.style;g.direction=dir;g.textAlign=align;g.textBaseline='alphabetic';
  if(!o.only){
   if(st.shadow>0){g.save();g.shadowColor=`rgba(0,0,0,${st.shadow})`;g.shadowBlur=fs*.2;g.shadowOffsetY=fs*.06;g.fillStyle=`rgba(0,0,0,${st.shadow*.5})`;g.fillText(txt,x,y);g.restore()}
@@ -636,8 +657,8 @@ function paint(g,txt,x,y,dir,align,fs,o){const st=S.style;g.direction=dir;g.text
   if(gl>0){g.save();g.shadowColor=st.glowColor;g.shadowBlur=gl*fs/80;g.fillStyle=st.glowColor;g.globalAlpha*=Math.min(1,.5+gl/120);g.fillText(txt,x,y);g.restore()}
   if(st.extrude>0){const n=Math.max(1,Math.round(st.extrude*14)),d=fs*.0065;g.save();g.fillStyle=st.extrudeColor;for(let i=n;i>=1;i--)g.fillText(txt,x+i*d*.6,y+i*d);g.restore()}
   if(st.stroke>0&&!st.hollow){g.lineJoin='round';g.miterLimit=2;g.lineWidth=st.stroke*fs/55;g.strokeStyle=st.strokeColor;g.strokeText(txt,x,y)}}
- if(st.hollow&&!o.fill){g.lineJoin='round';g.lineWidth=Math.max(1.5,st.stroke||2)*fs/70;g.strokeStyle=baseFill(g,y,fs);g.strokeText(txt,x,y);return}
- g.fillStyle=o.fill||baseFill(g,y,fs);g.fillText(txt,x,y)}
+ if(st.hollow&&!o.fill){g.lineJoin='round';g.lineWidth=Math.max(1.5,st.stroke||2)*fs/70;g.strokeStyle=baseFill(g,y,fs,x);g.strokeText(txt,x,y);return}
+ g.fillStyle=o.fill||baseFill(g,y,fs,x);g.fillText(txt,x,y)}
 function drawWord(g,w,fs,o){if(S.style.ls!==0){for(const q of w.gl)paint(g,q.ch,q.x,w.y,'ltr','left',fs,o);return}
  if(w.rtl)paint(g,w.text,w.x+w.w,w.y,'rtl','right',fs,o);else paint(g,w.text,w.x,w.y,'ltr','left',fs,o)}
 function sideOf(i){const l=S.style.layer;return l==='front'?'front':l==='behind'?'back':(i%2?'front':'back')}
@@ -715,14 +736,15 @@ const sm=x=>x*x*(3-2*x);
 function singEnv(L,t){return sm(clamp((t-L.s+.35)/.45,0,1))*sm(clamp((L.e+.35-t)/.45,0,1))}
 function focusOf(id,t){let m=0;for(const L of S.lines)if(L.who===id&&t>L.s-.5&&t<L.e+.5)m=Math.max(m,singEnv(L,t));return m}
 function anySing(t){let m=0;for(const L of S.lines)if(L.who&&t>L.s-.5&&t<L.e+.5)m=Math.max(m,singEnv(L,t));return m}
-function drawLayer(g,l,W,H,t,cam){const src=layerSrc(l),iw=l.cv.width,ih=l.cv.height,f=.35+l.depth*1.3,zc=1+(cam.z-1)*f;
- const base=l.fit==='cover'?Math.max(W/iw,H/ih)*(1.03+S.motion.amt*.07):H*.86/ih,z=base*l.scale*zc,dw=iw*z,dh=ih*z;
+function layerAlpha(l,t){if(l.t0==null||l.t1==null)return 1;const f=Math.max(.01,l.fade||0);return clamp((t-l.t0)/f,0,1)*clamp((l.t1-t)/f,0,1)}
+function drawLayer(g,l,W,H,t,cam){const LA=layerAlpha(l,t);if(LA<=0)return;const src=layerSrc(l),iw=l.cv.width,ih=l.cv.height,f=.35+l.depth*1.3,zc=1+(cam.z-1)*f;
+ const base=l.fit==='cover'?Math.max(W/iw,H/ih)*(1.03+S.motion.amt*.07):l.fit==='contain'?Math.min(W/iw,H/ih):H*.86/ih,z=base*l.scale*zc,dw=iw*z,dh=ih*z;
  const cx=W/2+l.x*W*zc+cam.x*W*f,cy=H/2+l.y*H*zc+cam.y*H*f;
  const M=S.mot,mc=M.all*M.chars,mf=M.all*M.focus,fe=l.kind==='char'?focusOf(l.id,t)*mf:0;let bri=1;
  if(l.kind==='char'&&S.motion.dim>0)bri-=S.motion.dim*.4*Math.max(0,anySing(t)*mf-fe);
  if(l.flick>0)bri*=1+l.flick*M.all*M.flick*.08*(Math.sin(t*13+l.seed)*.5+Math.sin(t*23.7+l.seed*2)*.3+Math.sin(t*5.3)*.2);
  const bb=l.bob>0?beatEnv(t)*l.bob*M.all*M.beat:0;
- g.save();g.translate(cx,cy+dh/2-bb*H*.012);
+ g.save();g.globalAlpha*=LA;if(l.shadow>0){g.shadowColor=`rgba(0,0,0,${(.8*l.shadow).toFixed(3)})`;g.shadowBlur=H*.02*l.shadow;g.shadowOffsetY=H*.007*l.shadow}g.translate(cx,cy+dh/2-bb*H*.012);
  if(Math.abs(bri-1)>.004)g.filter=`brightness(${bri.toFixed(3)})`;
  if(fe>0||bb>0)g.scale(1+(l.focus||0)*fe+bb*.02,1+(l.focus||0)*fe+bb*.02);
  if(l.sway>0)g.rotate(Math.sin(t*.8+l.seed)*.014*l.sway*mc);
@@ -770,7 +792,7 @@ function render(g,W,H,t){VIS.length=0;const k=Math.min(W,H)/1080,cam=camera(t),b
  if(!S.layers.length){const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#2b1b3a');gr.addColorStop(1,'#0e0b14');g.fillStyle=gr;g.fillRect(0,0,W,H)}
  const camT=()=>{const m=S.motion;if(m.textCam===false){TXM=g.getTransform();return}let d=m.textDepth;if(m.textDepthAuto!==false){const bg=S.layers.filter(l=>l.vis&&l.kind==='bg');d=bg.length?bg[bg.length-1].depth:.1}const f=.35+d*1.3,zc=1+(cam.z-1)*f;g.translate(W/2+cam.x*W*f,H/2+cam.y*H*f);g.scale(zc,zc);g.translate(-W/2,-H/2);TXM=g.getTransform()};
  let mid=false;const doMid=()=>{if(mid)return;mid=true;drawParticles(g,W,H,t,k,false);g.save();camT();drawLyrics(g,W,H,t,k,'back');g.restore()};
- for(const l of S.layers){if(!l.vis)continue;if(l.kind==='char')doMid();drawLayer(g,l,W,H,t,cam)}
+ for(const l of S.layers){if(!l.vis)continue;if(l.kind!=='bg')doMid();drawLayer(g,l,W,H,t,cam)}
  doMid();drawParticles(g,W,H,t,k,true);const clean=S.fx.clean!==false;if(!clean){g.save();camT();drawLyrics(g,W,H,t,k,'front');g.restore()}
  g.restore();post(g,W,H,t,k);
  if(clean){g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';tf();camT();drawLyrics(g,W,H,t,k,'front');g.restore()}}
@@ -798,7 +820,10 @@ function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=ge
  if(AU.peaks){const n=AU.peaks.length,y0=40,hh=22;tg.fillStyle='rgba(255,90,78,.45)';for(let x=0;x<W;x+=2){const tt=(x-12+TL.scroll)/TL.pps;if(tt<0||tt>S.dur)continue;const v=AU.peaks[Math.min(n-1,Math.floor(tt/AU.buf.duration*n))]||0;tg.fillRect(x,y0-v*hh,1.5,v*hh*2)}}
  else{tg.fillStyle=mute;tg.textAlign='left';tg.fillText('אין שיר טעון · לוחצים על טעינת שיר למעלה, או גוררים קובץ שיר לחלון',14,28)}
  tg.fillStyle='rgba(255,207,92,.7)';for(const b of AU.beats){const x=tx(b);if(x>=0&&x<=W)tg.fillRect(x,64,1,5)}
- const y1=74,y2=H-8;
+ const y1=98,y2=H-6;
+ {const LY0=73,LY1=93,tl2=S.layers.filter(l=>l.t0!=null);if(!tl2.length){tg.fillStyle=mute;tg.font='11px Heebo,sans-serif';tg.textBaseline='middle';tg.textAlign='left';tg.fillText('שכבות עם זמן הופעה, כמו כיתוב הפתיחה, יופיעו כאן',14,(LY0+LY1)/2)}
+  for(const l of tl2){const a=tx(l.t0),b=tx(l.t1);if(b<0||a>W)continue;const on=l===selLayer;tg.fillStyle=on?'rgba(255,207,92,.85)':'rgba(255,207,92,.4)';rr(tg,a,LY0,Math.max(3,b-a),LY1-LY0,5);tg.fill();
+   tg.save();tg.beginPath();tg.rect(a+4,LY0,Math.max(0,b-a-8),LY1-LY0);tg.clip();tg.fillStyle=on?'#1a1208':ink;tg.font='12px Heebo,sans-serif';tg.textBaseline='middle';tg.direction='rtl';tg.textAlign='right';tg.fillText(l.name,b-6,(LY0+LY1)/2);tg.restore()}}
  S.lines.forEach((L,i)=>{const a=tx(L.s),b=tx(L.e);if(b<0||a>W)return;const on=L===selLine,act=t>=L.s&&t<=L.e;
   const sel=SEL.has(L);tg.fillStyle=sel?'rgba(255,90,78,.92)':act?'rgba(255,90,78,.5)':'rgba(255,90,78,.28)';rr(tg,a,y1,Math.max(3,b-a),y2-y1,6);tg.fill();
   if(sel||on){tg.strokeStyle=sel?'#fff':'rgba(255,255,255,.5)';tg.lineWidth=sel?1.6:1;rr(tg,a+.5,y1+.5,Math.max(3,b-a)-1,y2-y1-1,6);tg.stroke();tg.fillStyle='#fff';tg.fillRect(a+1,y1+8,2,y2-y1-16);tg.fillRect(b-3,y1+8,2,y2-y1-16)}
@@ -816,8 +841,9 @@ function snapT(t,ex){if(!$('#tSnap').checked)return t;const th=8/TL.pps;let best
  for(const v of c){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}if(best===t){const i=beatIdx(t);for(const j of [i,i+1]){const v=AU.beats[j];if(v!=null){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}}}return best}
 const tlT=x=>(x-12+TL.scroll)/TL.pps;
 tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,add=e.shiftKey||e.ctrlKey||e.metaKey||TL.multi;tl.setPointerCapture(e.pointerId);
- if(e.pointerType!=='mouse'&&y<70){TL.drag={mode:'pan',x0:x,sc:TL.scroll,moved:false,lx:x};return}
- if(y>=70){for(const L of [...S.lines].reverse()){const a=tx(L.s),b=tx(L.e);if(x>=a-6&&x<=b+6){
+ if(e.pointerType!=='mouse'&&y<71){TL.drag={mode:'pan',x0:x,sc:TL.scroll,moved:false,lx:x};return}
+ if(y>=71&&y<95){for(const l of [...S.layers].reverse()){if(l.t0==null)continue;const a=tx(l.t0),b=tx(l.t1);if(x>=a-6&&x<=b+6){selLayer=l;renderLayers();const mode=Math.abs(x-a)<7&&b-a>22?'ls':Math.abs(x-b)<7&&b-a>22?'le':'lm';TL.drag={mode,l,x0:x,a0:l.t0,b0:l.t1,moved:false};dirty=true;return}}TL.drag={mode:'seek'};seek(tlT(x));return}
+ if(y>=95){for(const L of [...S.lines].reverse()){const a=tx(L.s),b=tx(L.e);if(x>=a-6&&x<=b+6){
    const wide=b-a>22,mode=Math.abs(x-a)<7&&wide?'s':Math.abs(x-b)<7&&wide?'e':'m';
    if(add){if(SEL.has(L)&&mode==='m'){SEL.delete(L);selInfo();TL.drag=null;return}SEL.add(L)}else if(!SEL.has(L)){SEL.clear();SEL.add(L)}
    selLine=L;selInfo();const grp=mode==='m'?[...SEL]:[L];
@@ -825,9 +851,12 @@ tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.cli
   TL.drag={mode:'box',x0:x,x1:x,add,moved:false,t:tlT(x)};return}
  TL.drag={mode:'seek'};seek(tlT(x))});
 tl.addEventListener('pointermove',e=>{const D=TL.drag,r=tl.getBoundingClientRect(),x=e.clientX-r.left;
- if(!D){let c='default';if(e.clientY-r.top>=70){c='crosshair';for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}tl.style.cursor=c;return}
+ if(!D){let c='default';if(e.clientY-r.top>=71&&e.clientY-r.top<95){for(const l of S.layers){if(l.t0==null)continue;const a=tx(l.t0),b=tx(l.t1);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}if(e.clientY-r.top>=95){c='crosshair';for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}tl.style.cursor=c;return}
  if(D.mode==='pan'){D.lx=x;if(Math.abs(x-D.x0)>6)D.moved=true;if(D.moved){TL.scroll=Math.max(0,D.sc-(x-D.x0));dirty=true}return}
  if(D.mode==='seek'){seek(tlT(x));return}
+ if(D.mode==='lm'||D.mode==='ls'||D.mode==='le'){const l=D.l;let dt=(x-D.x0)/TL.pps;if(Math.abs(x-D.x0)>2)D.moved=true;if(!D.moved)return;
+  if(D.mode==='lm'){let na=snapT(D.a0+dt);if(na===D.a0+dt){const nb=snapT(D.b0+dt);dt=nb-D.b0}else dt=na-D.a0;dt=clamp(dt,-D.a0,S.dur-D.b0);l.t0=D.a0+dt;l.t1=D.b0+dt}
+  else if(D.mode==='ls')l.t0=clamp(snapT(D.a0+dt),0,l.t1-.2);else l.t1=clamp(snapT(D.b0+dt),l.t0+.2,S.dur);dirty=true;return}
  if(D.mode==='box'){D.x1=x;D.moved=Math.abs(D.x1-D.x0)>3;if(D.moved){const t0=tlT(Math.min(D.x0,D.x1)),t1=tlT(Math.max(D.x0,D.x1));if(!D.add)SEL.clear();for(const L of S.lines)if(L.e>t0&&L.s<t1)SEL.add(L);selInfo()}dirty=true;return}
  if(Math.abs(x-D.x0)>2)D.moved=true;if(!D.moved)return;
  let dt=(x-D.x0)/TL.pps;const L=D.L,o=D.orig.find(q=>q.q===L);
@@ -840,8 +869,9 @@ tl.addEventListener('pointermove',e=>{const D=TL.drag,r=tl.getBoundingClientRect
 tl.addEventListener('pointerup',()=>{const D=TL.drag;TL.drag=null;if(!D)return;if(D.mode==='pan'){if(!D.moved)seek(tlT(D.lx));return}
  if(D.mode==='box'&&!D.moved){if(!D.add){SEL.clear();selInfo()}seek(D.t)}
  else if((D.mode==='m'||D.mode==='s'||D.mode==='e')&&D.moved)after();
+ else if((D.mode==='lm'||D.mode==='ls'||D.mode==='le')&&D.moved){renderLayers();pushUndo()}
  dirty=true});
-tl.addEventListener('dblclick',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<70)return;
+tl.addEventListener('dblclick',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<95)return;
  const L=S.lines.find(L=>x>=tx(L.s)&&x<=tx(L.e));if(L){focusLine(L);return}seek(tlT(x));opNew()});
 /* ---------- edit operations ---------- */
 function sortLines(){S.lines.sort((a,b)=>a.s-b.s)}
@@ -887,13 +917,14 @@ tl.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){cons
 
 /* ---------- media: layers ---------- */
 function thumb(c){const s=64/Math.max(c.width,c.height),t=mk(c.width*s,c.height*s);t.getContext('2d').drawImage(c,0,0,t.width,t.height);return t.toDataURL()}
-function newLayer(cv,name,kind,o={}){return Object.assign({id:nid(),name,kind,fit:kind==='bg'?'cover':'height',x:0,y:kind==='bg'?0:.07,scale:1,depth:kind==='bg'?.1:.7,breathe:kind==='bg'?0:.5,wind:kind==='bg'?0:.3,sway:kind==='bg'?0:.2,focus:kind==='bg'?0:.15,bob:0,flick:0,blur:0,flip:false,vis:true,seed:Math.random()*10,ver:1,cv,orig:cv,thumb:thumb(cv)},o)}
+function newLayer(cv,name,kind,o={}){return Object.assign({id:nid(),name,kind,fit:kind==='bg'?'cover':kind==='over'?'contain':'height',x:0,y:kind==='char'?.07:0,scale:kind==='over'?.75:1,depth:kind==='bg'?.1:kind==='over'?.45:.7,breathe:kind==='char'?.5:0,wind:kind==='char'?.3:0,sway:kind==='char'?.2:0,focus:kind==='char'?.15:0,bob:0,flick:0,blur:0,t0:null,t1:null,fade:.6,shadow:kind==='over'?.45:0,flip:false,vis:true,seed:Math.random()*10,ver:1,cv,orig:cv,thumb:thumb(cv)},o)}
 function addLayer(l){setTimeout(renderLines,0);if(S.layers.some(x=>x.demo)&&!l.demo){S.layers=S.layers.filter(x=>!x.demo);toast('התמונה שלך החליפה את ההדגמה')}
- if(l.kind==='bg'){const i=S.layers.findIndex(x=>x.kind==='char');if(i<0)S.layers.push(l);else S.layers.splice(i,0,l)}else S.layers.push(l);
- selLayer=l;renderLayers();pushUndo();dirty=true}
+ if(l.kind==='over'&&l.t0==null){const f=S.lines.filter(L=>L.g!=='title').sort((a,b)=>a.s-b.s)[0];l.t0=0;l.t1=f?Math.max(1.5,f.s-.3):Math.min(S.dur,5)}
+ if(l.kind==='bg'){const i=S.layers.findIndex(x=>x.kind!=='bg');if(i<0)S.layers.push(l);else S.layers.splice(i,0,l)}else S.layers.push(l);
+ selLayer=l;if(l.kind==='over')$('#kGlobal').checked=true;renderLayers();pushUndo();dirty=true}
 async function fileToCanvas(file,max=2560){const url=URL.createObjectURL(file);try{const im=new Image();im.decoding='async';await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('img'));im.src=url});
  const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=mk(im.naturalWidth*s,im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}}
-function keyOut(l,tol){const src=l.orig,w=src.width,h=src.height,c=mk(w,h),x=c.getContext('2d');x.drawImage(src,0,0);const id=x.getImageData(0,0,w,h),d=id.data;
+function keyOut(l,tol){if($('#kGlobal')&&$('#kGlobal').checked)return keyGlobal(l,tol);const src=l.orig,w=src.width,h=src.height,c=mk(w,h),x=c.getContext('2d');x.drawImage(src,0,0);const id=x.getImageData(0,0,w,h),d=id.data;
  const samp=[];for(const [px,py] of [[2,2],[w-3,2],[2,h-3],[w-3,h-3],[w>>1,2]]){const i=(py*w+px)*4;samp.push([d[i],d[i+1],d[i+2]])}
  samp.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));const ref=samp[2],th=(tol*4.4)**2;
  const dist=i=>{const r=d[i]-ref[0],g=d[i+1]-ref[1],b=d[i+2]-ref[2];return r*r+g*g+b*b};
@@ -998,24 +1029,35 @@ $('#fFont').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
 $$('.edSeg button').forEach(b=>b.onclick=()=>{ED=b.dataset.v;syncUI();toast('עורכים עכשיו את הסגנון של '+GROUPS[ED==='main'?'':ED]+'. השינויים חלים על השורות שמסומנות כך')});
 /* layers UI */
 function renderLayers(){const box=$('#layerList');box.replaceChildren(...[...S.layers].reverse().map(l=>h('div',{className:'lyr'+(l===selLayer?' on':''),on:{click:()=>{selLayer=l;renderLayers()}}},
- h('img',{src:l.thumb,alt:''}),h('span',{className:'nm',textContent:l.name}),h('span',{className:'tag',textContent:l.kind==='bg'?'רקע':'דמות'}),
+ h('img',{src:l.thumb,alt:''}),h('span',{className:'nm',textContent:l.name}),h('span',{className:'tag',textContent:(l.kind==='bg'?'רקע':l.kind==='over'?'כיתוב':'דמות')+(l.t0!=null?' · בזמן':'')}),
  h('button',{textContent:l.vis?'👁':'—',title:'הצגה',on:{click:e=>{e.stopPropagation();l.vis=!l.vis;renderLayers();pushUndo();dirty=true}}}))));
  if(!S.layers.length)box.append(h('p',{className:'hint',textContent:'עדיין אין שכבות. מתחילים בתמונה.'}));
  const pr=$('#layerProps');pr.hidden=!selLayer||!S.layers.includes(selLayer);if(pr.hidden)return;const l=selLayer;
  $('#lName').value=l.name;$$('#lKind button').forEach(b=>b.classList.toggle('on',b.dataset.v===l.kind));
+ $('#lTimed').checked=l.t0!=null;$('#lTimeBox').hidden=l.t0==null;if(l.t0!=null){$('#lT0').value=fmt(l.t0);$('#lT1').value=fmt(l.t1)}
  $$('[data-lk]').forEach(el=>{const v=l[el.dataset.lk];if(el.type==='checkbox')el.checked=!!v;else el.value=v;const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el)})}
 $$('[data-lk]').forEach(el=>{el.addEventListener('input',()=>{if(!selLayer)return;selLayer[el.dataset.lk]=el.type==='checkbox'?el.checked:parseFloat(el.value);const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el);dirty=true});el.addEventListener('change',()=>pushUndo())});
 $('#lName').oninput=e=>{if(selLayer){selLayer.name=e.target.value;$$('.lyr.on .nm').forEach(n=>n.textContent=selLayer.name)}};
 $('#lName').onchange=()=>{pushUndo();renderLines()};
 $$('#lKind button').forEach(b=>b.onclick=()=>{if(!selLayer)return;selLayer.kind=b.dataset.v;renderLayers();renderLines();pushUndo();dirty=true});
+$('#lTimed').onchange=e=>{const l=selLayer;if(!l)return;if(e.target.checked){const f=S.lines.filter(L=>L.g!=='title').sort((a,b)=>a.s-b.s)[0];l.t0=0;l.t1=f?Math.max(1.5,f.s-.3):Math.min(S.dur,5)}else{l.t0=null;l.t1=null}renderLayers();pushUndo();dirty=true};
+['lT0','lT1'].forEach(id=>$('#'+id).onchange=e=>{const l=selLayer;if(!l||l.t0==null)return;const v=parseT(e.target.value);if(Number.isFinite(v)){if(id==='lT0')l.t0=clamp(v,0,l.t1-.2);else l.t1=clamp(v,l.t0+.2,S.dur)}renderLayers();pushUndo();dirty=true});
+$('#lIntro').onclick=()=>{const l=selLayer;if(!l)return;const f=S.lines.filter(L=>L.g!=='title').sort((a,b)=>a.s-b.s)[0];l.t0=0;l.t1=f?Math.max(1,f.s-.3):Math.min(S.dur,5);renderLayers();pushUndo();dirty=true;toast('השכבה מופיעה עד '+fmt(l.t1))};
 $('#kTol').oninput=e=>e.target.nextElementSibling.textContent=e.target.value;
+function keyGlobal(l,tol){const src=l.orig,w=src.width,h=src.height,c=mk(w,h),x=c.getContext('2d');x.drawImage(src,0,0);const id=x.getImageData(0,0,w,h),d=id.data;
+ const pts=[];for(let i=0;i<40;i++){const t=i/40;pts.push([t*(w-1),0],[t*(w-1),h-1],[0,t*(h-1)],[w-1,t*(h-1)])}
+ const smp=pts.map(([px,py])=>{const i=((py|0)*w+(px|0))*4;return[d[i],d[i+1],d[i+2]]}),med=k=>smp.map(v=>v[k]).sort((a,b)=>a-b)[smp.length>>1],ref=[med(0),med(1),med(2)];
+ const t0=tol*1.6,t1=tol*4.4+12;
+ for(let i=0;i<d.length;i+=4){const r=d[i]-ref[0],gg=d[i+1]-ref[1],b=d[i+2]-ref[2],dist=Math.sqrt(r*r+gg*gg+b*b),a=clamp((dist-t0)/(t1-t0),0,1);
+  if(a<=0){d[i+3]=0;continue}if(a<1){for(let k=0;k<3;k++)d[i+k]=clamp(ref[k]+(d[i+k]-ref[k])/a,0,255)}d[i+3]=Math.min(d[i+3],a*255)}
+ x.putImageData(id,0,0);l.cv=c;l.ver++;l.thumb=thumb(c);renderLayers();dirty=true}
 $('#bKey').onclick=()=>{if(!selLayer)return;toast('מנקה רקע…');setTimeout(()=>{keyOut(selLayer,+$('#kTol').value);toast('הרקע האחיד הוסר. אפשר לשנות רגישות ולנסות שוב')},30)};
 $('#bOrig').onclick=()=>{if(!selLayer)return;selLayer.cv=selLayer.orig;selLayer.ver++;selLayer.thumb=thumb(selLayer.cv);renderLayers();dirty=true};
 const moveL=d=>{if(!selLayer)return;const i=S.layers.indexOf(selLayer),j=i+d;if(j<0||j>=S.layers.length)return;S.layers.splice(i,1);S.layers.splice(j,0,selLayer);renderLayers();pushUndo();dirty=true};
 $('#lUp').onclick=()=>moveL(1);$('#lDown').onclick=()=>moveL(-1);
 $('#lDup').onclick=()=>{if(!selLayer)return;const c=Object.assign({},selLayer,{id:nid(),name:selLayer.name+' · עותק',x:selLayer.x+.05,_bk:null});const i=S.layers.indexOf(selLayer);S.layers.splice(i+1,0,c);selLayer=c;renderLayers();pushUndo();dirty=true};
 $('#lDel').onclick=()=>{if(!selLayer)return;S.layers=S.layers.filter(l=>l!==selLayer);selLayer=null;renderLayers();renderLines();pushUndo();dirty=true};
-let imgMode='bg';$('#bBG').onclick=()=>{imgMode='bg';$('#fImg').click()};$('#bCH').onclick=()=>{imgMode='char';$('#fImg').click()};$('#bAI').onclick=()=>{imgMode='ai';$('#fImg').click()};
+let imgMode='bg';$('#bBG').onclick=()=>{imgMode='bg';$('#fImg').click()};$('#bOV').onclick=()=>{imgMode='over';$('#fImg').click()};$('#bCH').onclick=()=>{imgMode='char';$('#fImg').click()};$('#bAI').onclick=()=>{imgMode='ai';$('#fImg').click()};
 $('#fImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(imgMode==='ai')return aiSplit(f);
  try{const c=await fileToCanvas(f);addLayer(newLayer(c,f.name.replace(/\.[^.]+$/,''),imgMode));if(imgMode==='char')toast('אם לדמות יש רקע אחיד, לוחצים על "הסרת רקע אחיד"')}catch(err){toast('לא הצלחתי לפתוח את התמונה')}};
 /* lyrics UI */
@@ -1228,7 +1270,7 @@ $('#libBtn').onclick=openLib;
 
 /* ---------- undo ---------- */
 const UN={st:[],i:-1};
-const lprops=l=>({id:l.id,name:l.name,kind:l.kind,fit:l.fit,x:l.x,y:l.y,scale:l.scale,depth:l.depth,breathe:l.breathe,wind:l.wind,sway:l.sway,focus:l.focus||0,bob:l.bob||0,flick:l.flick||0,blur:l.blur,flip:l.flip,vis:l.vis,seed:l.seed,demo:!!l.demo});
+const lprops=l=>({id:l.id,name:l.name,kind:l.kind,fit:l.fit,x:l.x,y:l.y,scale:l.scale,depth:l.depth,breathe:l.breathe,wind:l.wind,sway:l.sway,focus:l.focus||0,bob:l.bob||0,flick:l.flick||0,t0:l.t0==null?null:l.t0,t1:l.t1==null?null:l.t1,fade:l.fade==null?.6:l.fade,shadow:l.shadow||0,blur:l.blur,flip:l.flip,vis:l.vis,seed:l.seed,demo:!!l.demo});
 const snap=()=>JSON.stringify({aspect:S.aspect,dur:S.dur,bpm:S.bpm,style:S.style,styles:S.styles,motion:S.motion,mot:S.mot,camKeys:S.camKeys,fx:S.fx,exp:S.exp,lines:S.lines.map(L=>({id:L.id,text:L.text,s:L.s,e:L.e,wt:L.wt,a:L.a,who:L.who||null,auto:L.auto!==false,g:L.g||'',side:L.side||'',pos:L.pos||null,cont:!!L.cont})),layers:S.layers.map(lprops)});
 const LM=new Map();
 function pushUndo(){S.layers.forEach(l=>LM.set(l.id,l));const s=snap();if(UN.st[UN.i]===s)return;if(!LOADING&&UN.i>=0)markDirty();UN.st=UN.st.slice(0,UN.i+1);UN.st.push(s);if(UN.st.length>100)UN.st.shift();UN.i=UN.st.length-1}
