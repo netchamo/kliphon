@@ -214,7 +214,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 שורות צמודות הן משפט אחד: הן מופיעות זו אחרי זו ונשארות יחד על המסך.
 שורה ריקה מתחילה משפט חדש.
 את כותרת הפתיחה עורכים בנפרד, ברשימת השורות שלמטה."></textarea>
-    <p class="hint" id="draftNote" hidden style="color:var(--gold)">יש שינויים במילים שעוד לא עודכנו בקליפ. הם שמורים, ולא יימחקו. לוחצים על "עדכון השורות" כדי להחיל אותם.</p>
+    <p class="hint" id="draftNote" hidden style="color:var(--gold)">יש שינויים במילים שעוד לא עודכנו בקליפ. הם שמורים, ולא יימחקו. לוחצים על "עדכון השורות" כדי להחיל אותם. הוספה או מחיקה של שורה ריקה בלבד מתעדכנת מיד.</p>
     <p class="hint">שורות צמודות יוצרות משפט אחד שנבנה על המסך ונשאר עד סוף המשפט. שורה ריקה ביניהן מתחילה משפט חדש, שיכול לעבור לצד השני.</p>
     <div class="row"><button id="bApply" class="pri">עדכון השורות</button></div>
     <div class="row"><button id="bSeq">סידור ברצף מהסמן</button><button id="bSpread">פריסה על כל השיר</button></div>
@@ -518,7 +518,7 @@ function keyAt(K,t){if(t<=K[0].t)return K[0];const l=K[K.length-1];if(t>=l.t)ret
 function headOf(L){let i=S.lines.indexOf(L);if(i<0)return L;while(i>0&&S.lines[i].cont)i--;return S.lines[i]}
 function groupOf(L){const H=headOf(L);let i=S.lines.indexOf(H);if(i<0)return[L];const G=[H];while(S.lines[i+1]&&S.lines[i+1].cont)G.push(S.lines[++i]);return G}
 function parityIdx(L){const H=headOf(L);let k=0;for(const q of S.lines){if(q===H)break;if(!q.cont&&(q.g||'')===(H.g||''))k++}return k}
-function lineSide(L){const st=styleOf(L);if(L.pos)return L.pos.x>.56?1:L.pos.x<.44?-1:0;const sd=L.side||headOf(L).side;if(sd)return sd==='r'?1:sd==='l'?-1:0;const a=st.area;return a==='alt'?(parityIdx(L)%2===0?1:-1):a==='right'?1:a==='left'?-1:0}
+function lineSide(L){const st=styleOf(L),PP=L.pos||headOf(L).pos;if(PP)return PP.x>.56?1:PP.x<.44?-1:0;const sd=L.side||headOf(L).side;if(sd)return sd==='r'?1:sd==='l'?-1:0;const a=st.area;return a==='alt'?(parityIdx(L)%2===0?1:-1):a==='right'?1:a==='left'?-1:0}
 function followKeys(){const m=S.motion,K=[{t:0,z:1,x:0,y:0}];let prev=K[0];
  let first=true;S.lines.forEach(L=>{if(L.g==='title'||L.cont)return;const tg={z:m.fz,x:lineSide(L)*m.lean,y:m.fy};if(!first&&tg.x===prev.x)return;const wasFirst=first;first=false;
   if(wasFirst&&!m.intro){K[0]=Object.assign({t:0},tg);prev=tg;return}
@@ -548,28 +548,27 @@ function timing(L){const ws0=wordsOf(L),n=ws0.length,key=L.s+'|'+L.e+'|'+L.text+
  const we=ws.map((v,i)=>i<n-1?Math.max(v+.05,ws[i+1]):Math.max(v+.15,L.e));
  L._tk=key;L._tm={ws,we};return L._tm}
 function zones(L,W,H){const st=S.style,side=r=>({cx:(r?W*(1-st.sideX):W*st.sideX)+st.ox*W,cy:H*st.sideY+st.oy*H,maxW:st.sideW*W}),ctr=()=>({cx:W/2+st.ox*W,cy:(st.pos==='top'?H*.17:st.pos==='bottom'?H*.8:H*.5)+st.oy*H,maxW:st.width*W});
- if(L.pos)return[{cx:L.pos.x*W,cy:L.pos.y*H,maxW:(L.side==='c'||st.area==='center'?st.width:st.sideW)*W}];
+ const PH=headOf(L),PP=L.pos||(PH!==L&&PH.pos);if(PP)return[{cx:PP.x*W,cy:PP.y*H,maxW:((L.side||PH.side)==='c'||st.area==='center'?st.width:st.sideW)*W}];
  const sd=L.side||headOf(L).side;if(sd==='r')return[side(true)];if(sd==='l')return[side(false)];if(sd==='c')return[ctr()];
  switch(st.area){case 'alt':return[side(parityIdx(L)%2===0)];case 'right':return[side(true)];case 'left':return[side(false)];case 'split':return[side(true),side(false)]}
  return[{cx:W/2+st.ox*W,cy:(st.pos==='top'?H*.17:st.pos==='bottom'?H*.8:H*.5)+st.oy*H,maxW:st.width*W}]}
 function layout(g,L,W,H,k){
- const st=S.style,fs=st.size*k,idx=parityIdx(L)+'|'+(L.side||'')+'|'+groupOf(L).map(M=>M.id+':'+M.text+(M.pos?'p':'')+(M.side||'')).join(',')+'|'+'|'+(L.pos?L.pos.x.toFixed(4)+','+L.pos.y.toFixed(4):'')+'|'+(L.g||''),key=[L.text,st.font,st.weight,fs,st.ls,st.width,W,H,st.align,st.pos,st.ox,st.oy,st.lh,fontsVer,st.area,st.sideW,st.sideX,st.sideY,idx].join('|');
+ const st=S.style,fs=st.size*k,idx=parityIdx(L)+'|'+(L.side||'')+'|'+groupOf(L).map(M=>M.id+':'+M.text+(M.pos?M.pos.x.toFixed(4)+','+M.pos.y.toFixed(4):'')+(M.side||'')).join(',')+'|'+'|'+(L.pos?L.pos.x.toFixed(4)+','+L.pos.y.toFixed(4):'')+'|'+(L.g||''),key=[L.text,st.font,st.weight,fs,st.ls,st.width,W,H,st.align,st.pos,st.ox,st.oy,st.lh,fontsVer,st.area,st.sideW,st.sideX,st.sideY,idx].join('|');
  if(L._lk===key)return L._lay;
  g.save();g.font=fontStr(fs);g.direction='ltr';
  const ls=st.ls*k,sp=g.measureText(' ').width+ls;
  const words=wordsOf(L).map((t,i)=>{const gs=graph(t),pre=[];let acc='';gs.forEach((c,j)=>{acc+=c;pre.push(g.measureText(acc).width+j*ls)});return{i,text:t,rtl:!isLTR(t),gs,pre,w:pre[pre.length-1]||0}});
  g.restore();
 
- const Z=zones(L,W,H),stack=(()=>{const G=groupOf(L);if(G.length<2||L.pos||Z.length>1)return null;const mw=Z[0].maxW;g.save();g.font=fontStr(fs);g.direction='ltr';
-  const rc=M=>{if(M.pos||(M.side||'')!==(L.side||''))return 0;const ws=wordsOf(M).map(w=>g.measureText(w).width+(graph(w).length-1)*ls);let r=ws.length?1:0,cw=0;ws.forEach(w=>{const add=(cw?sp:0)+w;if(cw&&cw+add>mw){r++;cw=w}else cw+=add});return r};
+ const Z=zones(L,W,H),stack=(()=>{const G=groupOf(L),GH=G[0];if(G.length<2||(L.pos&&L!==GH)||Z.length>1)return null;const mw=Z[0].maxW;g.save();g.font=fontStr(fs);g.direction='ltr';
+  const rc=M=>{if((M.pos&&M!==GH)||(M.side||'')!==(L.side||''))return 0;const ws=wordsOf(M).map(w=>g.measureText(w).width+(graph(w).length-1)*ls);let r=ws.length?1:0,cw=0;ws.forEach(w=>{const add=(cw?sp:0)+w;if(cw&&cw+add>mw){r++;cw=w}else cw+=add});return r};
   let before=0,tot=0;for(const M of G){const r=rc(M);if(M===L)before=tot;tot+=r}g.restore();return{before,tot}})(),k2=Z.length>1?Math.ceil(words.length/2):words.length,groups=Z.length>1?[[Z[0],words.slice(0,k2)],[Z[1],words.slice(k2)]]:[[Z[0],words]];
  let x0=1e9,x1=-1e9,Y0=1e9,Y1=-1e9;const lh=fs*st.lh;
  for(const [z,gw] of groups){const maxW=z.maxW,cx=z.cx,ay=z.cy,rows=[];let cur=[],cw=0;
  for(const w of gw){const add=(cur.length?sp:0)+w.w;if(cur.length&&cw+add>maxW){rows.push({ws:cur,w:cw});cur=[w];cw=w.w}else{cur.push(w);cw+=add}}
  if(cur.length)rows.push({ws:cur,w:cw});
- const bh=rows.length*lh;Y0=Math.min(Y0,ay-bh/2);Y1=Math.max(Y1,ay+bh/2);
- let y=ay-bh/2+lh/2+fs*.33;
- if(Z.length===1&&!L.pos&&stack)y=ay+stack.before*lh-stack.tot*lh/2+lh/2+fs*.33;
+ const bh=rows.length*lh,top=Z.length===1&&stack?ay+stack.before*lh-stack.tot*lh/2:ay-bh/2;Y0=Math.min(Y0,top);Y1=Math.max(Y1,top+bh);
+ let y=top+lh/2+fs*.33;
  for(const r of rows){const vis=[];let run=[];
   for(const w of r.ws){if(!w.rtl)run.push(w);else{if(run.length){vis.push(...run.reverse());run=[]}vis.push(w)}}
   if(run.length)vis.push(...run.reverse());
@@ -854,8 +853,8 @@ $('#tMulti').onclick=()=>{TL.multi=!TL.multi;$('#tMulti').classList.toggle('on',
 function dblTap(el){let last=0,lx=0,ly=0;el.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')return;const n=performance.now();if(n-last<330&&Math.hypot(e.clientX-lx,e.clientY-ly)<30){last=0;el.dispatchEvent(new MouseEvent('dblclick',{clientX:e.clientX,clientY:e.clientY,bubbles:true}))}else{last=n;lx=e.clientX;ly=e.clientY}})}
 dblTap(tl);dblTap($('#stage'));
 $('#tLink').onclick=()=>{const g=selOrCur();if(!g.length)return;const one=g.length===1;
- if(one){const L=g[0];if(S.lines.indexOf(L)===0)return toast('אין שורה לפני השורה הזו');L.cont=!L.cont;S.lines.forEach(q=>q._lk=null);after(L.cont?'השורה חוברה למשפט שלפניה':'השורה התחילה משפט חדש',true);return}
- const allLinked=g.slice(1).every(L=>L.cont);g.forEach((L,i)=>{if(i>0)L.cont=!allLinked});S.lines.forEach(q=>q._lk=null);after(allLinked?'המשפט פוצל לשורות נפרדות':`${g.length} שורות חוברו למשפט אחד`,true)};
+ if(one){const L=g[0];if(S.lines.indexOf(L)===0)return toast('אין שורה לפני השורה הזו');L.cont=!L.cont;if(L.cont)L.pos=null;S.lines.forEach(q=>q._lk=null);after(L.cont?'השורה חוברה למשפט שלפניה':'השורה התחילה משפט חדש',true);return}
+ const allLinked=g.slice(1).every(L=>L.cont);g.forEach((L,i)=>{if(i>0){L.cont=!allLinked;if(L.cont)L.pos=null}});S.lines.forEach(q=>q._lk=null);after(allLinked?'המשפט פוצל לשורות נפרדות':`${g.length} שורות חוברו למשפט אחד`,true)};
 $('#tUndo').onclick=undo;$('#tRedo').onclick=redo;
 tl.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){const r=tl.getBoundingClientRect(),x=e.clientX-r.left,t=(x-12+TL.scroll)/TL.pps;TL.pps=clamp(TL.pps*(e.deltaY<0?1.15:1/1.15),3,400);TL.scroll=Math.max(0,t*TL.pps-x+12)}else TL.scroll=Math.max(0,TL.scroll+e.deltaY+e.deltaX);dirty=true},{passive:false});
 
@@ -1000,7 +999,7 @@ function renderLines(){const box=$('#lineList'),opts=[['','כניסה לפי ה�
   const te=h('input',{type:'text',value:fmt(L.e),'aria-label':'סוף',on:{change:e=>{const v=parseT(e.target.value);if(Number.isFinite(v)){const os=L.s,oe=L.e;L.e=clamp(v,L.s+.1,S.dur);rescaleWT(L,os,oe)}e.target.value=fmt(L.e);pushUndo();dirty=true}}});
   const grp=h('select',{'aria-label':'סגנון השורה',title:'בית, פזמון או כותרת',on:{change:e=>{L.g=e.target.value||'';S.lines.forEach(q=>q._lk=null);pushUndo();dirty=true}}},...Object.entries(GROUPS).map(([v,t])=>h('option',{value:v,textContent:t})));grp.value=L.g||'';
   const sdSel=h('select',{'aria-label':'צד',title:'באיזה צד השורה מופיעה',on:{change:e=>{L.side=e.target.value;L.pos=null;L._lk=null;renderLines();pushUndo();dirty=true}}},h('option',{value:'',textContent:'צד אוטומטי'}),h('option',{value:'r',textContent:'ימין'}),h('option',{value:'l',textContent:'שמאל'}),h('option',{value:'c',textContent:'מרכז'}));sdSel.value=L.side||'';
-  const li=S.lines.indexOf(L),link=li>0?h('label',{className:'lk',title:'השורה ממשיכה את המשפט של השורה שלפניה ונשארת איתה על המסך'},h('input',{type:'checkbox',checked:!!L.cont,on:{change:e=>{L.cont=e.target.checked;S.lines.forEach(q=>q._lk=null);renderLines();syncLyrText();pushUndo();dirty=true}}}),'המשך המשפט'):null;
+  const li=S.lines.indexOf(L),link=li>0?h('label',{className:'lk',title:'השורה ממשיכה את המשפט של השורה שלפניה ונשארת איתה על המסך'},h('input',{type:'checkbox',checked:!!L.cont,on:{change:e=>{L.cont=e.target.checked;if(L.cont)L.pos=null;S.lines.forEach(q=>q._lk=null);renderLines();syncLyrText();pushUndo();dirty=true}}}),'המשך המשפט'):null;
   const posB=L.pos?h('button',{textContent:'איפוס מיקום',title:'החזרה למיקום האוטומטי',on:{click:()=>{L.pos=null;L._lk=null;renderLines();pushUndo();dirty=true}}}):null;
   const chars=S.layers.filter(l=>l.kind==='char');let who=null;
   if(chars.length){who=h('select',{'aria-label':'מי שר',title:'מי שר או מנגן בשורה הזו',on:{change:e=>{L.who=+e.target.value||null;pushUndo();dirty=true}}},h('option',{value:'',textContent:'בלי הגדלה'}),...chars.map(c=>h('option',{value:String(c.id),textContent:'מגדיל: '+c.name})));who.value=L.who?String(L.who):''}
@@ -1015,7 +1014,11 @@ function linesToText(){return S.lines.filter(L=>L.g!=='title').map((L,i)=>(i&&!L
 function syncLyrText(force){if(lyrDirty&&!force)return;$('#lyrText').value=linesToText()}
 function saveDraft(){try{if(lyrDirty)localStorage.setItem('kliphon-draft',JSON.stringify({id:CUR.id,text:$('#lyrText').value,t:Date.now()}));else localStorage.removeItem('kliphon-draft')}catch(e){}}
 let draftT=null;
-$('#lyrText').addEventListener('input',()=>{lyrDirty=true;$('#draftNote').hidden=false;clearTimeout(draftT);draftT=setTimeout(()=>{saveDraft();markDirty()},400)});
+function liveStructure(){const rows=[];let nb=true;for(const r of $('#lyrText').value.split('\n')){const t=r.trim();if(!t){nb=true;continue}rows.push({t,cont:!nb});nb=false}
+ const cur=S.lines.filter(L=>L.g!=='title');if(!rows.length||rows.length!==cur.length||!rows.every((r,i)=>r.t===cur[i].text.trim()))return false;
+ let ch=0;rows.forEach((r,i)=>{const L=cur[i];if(!!L.cont!==r.cont){if(r.cont)L.pos=null;L.cont=r.cont;ch++}});
+ lyrDirty=false;$('#draftNote').hidden=true;saveDraft();if(ch){S.lines.forEach(q=>q._lk=null);renderLines();pushUndo();dirty=true;toast('המשפטים עודכנו')}return true}
+$('#lyrText').addEventListener('input',()=>{lyrDirty=true;$('#draftNote').hidden=false;clearTimeout(draftT);draftT=setTimeout(()=>{if(!liveStructure()){saveDraft();markDirty()}},400)});
 function restoreDraft(o){let d=null;try{d=JSON.parse(localStorage.getItem('kliphon-draft')||'null')}catch(e){}
  const txt=(o&&o.draft)||(d&&(d.id===CUR.id||(!d.id&&!CUR.id))?d.text:null);
  if(txt&&txt!==linesToText()){$('#lyrText').value=txt;lyrDirty=true;$('#draftNote').hidden=false;toast('שוחזרו המילים שהקלדת ועוד לא עודכנו')}}
@@ -1027,7 +1030,7 @@ $('#bApply').onclick=()=>{const rows=[];let nb=true;for(const r of $('#lyrText')
  const titles=S.lines.filter(L=>L.g==='title'),old=S.lines.filter(L=>L.g!=='title'),allAuto=old.every(L=>L.auto!==false);
  if(allAuto){const t0=P.t>.2?P.t:(old[0]?old[0].s:.5);const nl=rows.map(r=>({id:nid(),text:r.t,cont:r.cont,s:0,e:0,wt:null,a:'',who:null,auto:true}));seqLayout(nl,t0);S.lines=titles.concat(nl);saveDraft();
   SEL.clear();after(`${S.lines.length} שורות סודרו ברצף מ־${fmt(t0)}. עכשיו מסנכרנים בהקשה, או מזיזים לתחילת השירה עם "התחלה מהסמן"`);return}
- S.lines=titles.concat(rows.map((r,i)=>{const t=r.t,o=old[i];if(o){o.cont=r.cont;if(o.text!==t){o.text=t;if(o.wt&&o.wt.length!==wordsOf(o).length)o.wt=null}return o}return{id:nid(),text:t,cont:r.cont,s:0,e:0,wt:null,a:'',who:null,auto:true}}));saveDraft();
+ S.lines=titles.concat(rows.map((r,i)=>{const t=r.t,o=old[i];if(o){if(r.cont&&!o.cont)o.pos=null;o.cont=r.cont;if(o.text!==t){o.text=t;if(o.wt&&o.wt.length!==wordsOf(o).length)o.wt=null}return o}return{id:nid(),text:t,cont:r.cont,s:0,e:0,wt:null,a:'',who:null,auto:true}}));saveDraft();
  const fresh=S.lines.filter(L=>!(L.e>L.s));if(fresh.length){const last=Math.max(0,...S.lines.filter(L=>L.e>L.s).map(L=>L.e));seqLayout(fresh,last+.3)}
  after(`${S.lines.length} שורות מוכנות. שורות שכבר תוזמנו נשארו במקומן`)};
 $('#bTitle').onclick=()=>{const first=S.lines.filter(L=>L.g!=='title').sort((a,b)=>a.s-b.s)[0],s0=.6,e0=first?Math.max(s0+1.5,first.s-.4):s0+4;
@@ -1268,7 +1271,7 @@ if(window.claude&&window.claude.use){
   const st=d&&d.install?await d.install.state():'unavailable';const b=$('#install');
   if(st==='available'){b.hidden=false;b.onclick=()=>d.install.request().then(r=>{if(r==='installed')b.hidden=true}).catch(()=>{})}
   else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='פתיחת האפליקציה';b.onclick=()=>d.install.open().catch(()=>{})}}catch(e){}}).catch(()=>{})}
-window.__S=S;window.__seek=seek;window.__load=loadProject;window.__render=()=>{dirty=true};
+window.__S=S;window.__VIS=VIS;window.__seek=seek;window.__load=loadProject;window.__render=()=>{dirty=true};
 }
 </script>
 </body>
