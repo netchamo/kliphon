@@ -56,6 +56,7 @@ h3{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:34px;padding:5px 11px;border-radius:99px;font-size:14px}
 .chips button.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.edBox{position:sticky;top:0;z-index:2;background:var(--panel);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:4px}.edBox span{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
 .kits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .kit{height:64px;border-radius:12px;position:relative;overflow:hidden;color:#fff;font-size:19px;border:2px solid transparent;text-shadow:0 2px 10px rgba(0,0,0,.5)}
 .kit.on{border-color:var(--acc)}
@@ -204,6 +205,9 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <h3>הזזת כל המילים</h3>
     <div class="row"><button id="allEarly">כל המילים 0.1 שנייה מוקדם</button><button id="allLate">כל המילים 0.1 שנייה מאוחר</button></div>
     <p class="hint">כדי לתקן שורה אחת: מנגנים, עוצרים ברגע הנכון ולוחצים על "התחלה כאן" או "סוף כאן" בסרגל שמתחת לתמונה. "חזרה על השורה" מנגן אותה שוב ושוב בזמן שמכוונים.</p>
+    <h3>כותרת פתיחה</h3>
+    <div class="row"><button id="bTitle">הוספת כותרת לפני המילים</button></div>
+    <p class="hint">הכותרת מופיעה במרכז, בגופן משלה, עד שהשירה מתחילה. את הגופן שלה בוחרים בלשונית הטקסט תחת "כותרת".</p>
     <h3>סנכרון בהקשה</h3>
     <div class="row"><select id="syncMode" aria-label="אופן הסנכרון"><option value="word">מילה אחרי מילה</option><option value="line">שורה אחרי שורה</option></select><button id="bSync" class="pri">התחלת סנכרון</button></div>
     <p class="hint">השיר מתנגן מההתחלה, ומקישים על מקש הרווח או נוגעים בתמונה בכל מילה. מקש אנטר מסמן סוף שורה לפני הפסקה, ומקש אסקייפ עוצר.</p>
@@ -212,6 +216,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 
    <!-- TEXT -->
    <section class="pane on" data-p="text">
+    <div class="edBox"><span>עורכים את הסגנון של:</span><div class="seg edSeg"><button data-v="main">בית</button><button data-v="chorus">פזמון</button><button data-v="title">כותרת</button></div></div>
     <h3>ערכות סגנון</h3>
     <div class="kits" id="kits"></div>
     <h3>גופן אומנותי</h3>
@@ -249,6 +254,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 
    <!-- ANIM -->
    <section class="pane" data-p="anim">
+    <div class="edBox"><span>עורכים את הסגנון של:</span><div class="seg edSeg"><button data-v="main">בית</button><button data-v="chorus">פזמון</button><button data-v="title">כותרת</button></div></div>
     <h3>יחידת הנפשה</h3>
     <div class="seg" id="unitSeg"><button data-v="line">שורה</button><button data-v="word">מילה</button><button data-v="letter">אות</button></div>
     <div class="row"><select data-k="style.reveal" aria-label="תזמון הופעה"><option value="sung">כל מילה נכנסת כשהיא מושרת</option><option value="stagger">כל השורה נכנסת ברצף מהיר</option></select></div>
@@ -366,6 +372,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
    <button id="tDup" title="קנטרול D">שכפול</button>
    <button id="tNew" title="מקש N, בעברית מ">שורה חדשה</button>
    <button id="tDel" title="מקש Delete">מחיקה</button>
+   <select id="tGrp" title="סגנון לשורות שנבחרו" aria-label="סגנון לשורות שנבחרו" style="width:auto;padding:3px 6px;font-size:13px;flex:none"><option value="-">סגנון לשורות שנבחרו</option><option value="">בית</option><option value="chorus">פזמון</option><option value="title">כותרת</option></select>
    <span class="sep"></span>
    <button id="tUndo" title="קנטרול Z">↶ ביטול</button>
    <button id="tRedo" title="קנטרול Y">↷ חזרה</button>
@@ -442,12 +449,17 @@ const S={aspect:'9:16',dur:26,bpm:96,lines:[],layers:[],
  fx:{part:'dust',dens:.6,partFront:.4,grade:'dream',gradeAmt:.5,leak:.3,vig:.55,grain:.2,clean:true},
  exp:{res:'1080',fps:'30'}};
 const EXP={on:false,rec:null,chunks:[],cancel:false};
+S.styles={chorus:Object.assign({},S.style,{font:'Suez One',color:'#ffe9b0'}),title:Object.assign({},S.style,{font:'Frank Ruhl Libre',weight:900,size:150,area:'center',pos:'center',ox:0,oy:-.05,unit:'line',reveal:'stagger',inA:'blur',inDur:1.2,emph:'none',outA:'blur',outDur:1,hold:false,layer:'front',extrude:.2,width:.8})};
+let ED='main';const GROUPS={'':'בית',chorus:'פזמון',title:'כותרת'};
+const styleT=()=>ED==='main'?S.style:S.styles[ED];
+const styleOf=L=>L&&L.g&&S.styles[L.g]?S.styles[L.g]:S.style;
 let dirty=true,fontsVer=0,selLayer=null,selLine=null,tab='text';
-const getK=p=>p.split('.').reduce((o,k)=>o[k],S);
-const setK=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],S)[l]=v};
+const kroot=k=>k==='style'?styleT():S[k];
+const getK=p=>{const ks=p.split('.');if(ks.length===1)return S[p];let o=kroot(ks[0]);for(let i=1;i<ks.length;i++)o=o[ks[i]];return o};
+const setK=(p,v)=>{const ks=p.split('.');if(ks.length===1){S[p]=v;return}let o=kroot(ks[0]);for(let i=1;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v};
 const fontStr=fs=>`${S.style.weight} ${fs}px "${S.style.font}", "Heebo", "Arial Hebrew", sans-serif`;
 document.fonts&&document.fonts.addEventListener('loadingdone',()=>{fontsVer++;dirty=true});
-function loadFont(){if(!document.fonts)return Promise.resolve();return document.fonts.load(`${S.style.weight} 60px "${S.style.font}"`,'אבגדה abc').then(()=>{fontsVer++;dirty=true}).catch(()=>{})}
+function loadFont(){if(!document.fonts)return Promise.resolve();return Promise.all([S.style,...Object.values(S.styles)].map(q=>document.fonts.load(`${q.weight} 60px "${q.font}"`,'אבגדה abc'))).then(()=>{fontsVer++;dirty=true}).catch(()=>{})}
 
 /* ---------- audio & clock ---------- */
 const AU={ctx:null,gain:null,buf:null,bytes:null,name:'',peaks:null,beats:[],src:null};
@@ -484,10 +496,11 @@ function updAudUI(){$('#audName').textContent=AU.buf?AU.name+' · '+fmt(AU.buf.d
 
 /* ---------- camera / timing / layout ---------- */
 function keyAt(K,t){if(t<=K[0].t)return K[0];const l=K[K.length-1];if(t>=l.t)return l;let i=0;while(i<K.length-2&&K[i+1].t<=t)i++;const a=K[i],b=K[i+1],e=E.inOut(clamp((t-a.t)/Math.max(.001,b.t-a.t),0,1));return{z:lerp(a.z,b.z,e),x:lerp(a.x,b.x,e),y:lerp(a.y,b.y,e)}}
-function sideOfLine(i){const a=S.style.area;return a==='alt'?(i%2===0?1:-1):a==='right'?1:a==='left'?-1:0}
+function parityIdx(L){let k=0;for(const q of S.lines){if(q===L)break;if((q.g||'')===(L.g||''))k++}return k}
+function lineSide(L){const st=styleOf(L);if(L.pos)return L.pos.x>.56?1:L.pos.x<.44?-1:0;if(L.side)return L.side==='r'?1:L.side==='l'?-1:0;const a=st.area;return a==='alt'?(parityIdx(L)%2===0?1:-1):a==='right'?1:a==='left'?-1:0}
 function followKeys(){const m=S.motion,K=[{t:0,z:1,x:0,y:0}];let prev=K[0];
- S.lines.forEach((L,i)=>{const tg={z:m.fz,x:sideOfLine(i)*m.lean,y:m.fy};if(i>0&&tg.x===prev.x)return;
-  if(i===0&&!m.intro){K[0]=Object.assign({t:0},tg);prev=tg;return}
+ let first=true;S.lines.forEach(L=>{if(L.g==='title')return;const tg={z:m.fz,x:lineSide(L)*m.lean,y:m.fy};if(!first&&tg.x===prev.x)return;const wasFirst=first;first=false;
+  if(wasFirst&&!m.intro){K[0]=Object.assign({t:0},tg);prev=tg;return}
   const T=Math.max(K[K.length-1].t+.01,L.s-m.ftr*.6);K.push(Object.assign({t:T},{z:prev.z,x:prev.x,y:prev.y}));K.push(Object.assign({t:T+m.ftr},tg));prev=tg});
  if(m.outro&&S.lines.length){const T=Math.max(K[K.length-1].t+.01,S.lines[S.lines.length-1].e+.3);K.push(Object.assign({t:T},{z:prev.z,x:prev.x,y:prev.y}));K.push({t:T+m.ftr*1.3,z:1,x:0,y:0})}
  return K}
@@ -513,18 +526,20 @@ function timing(L){const ws0=wordsOf(L),n=ws0.length,key=L.s+'|'+L.e+'|'+L.text+
  else{const wts=ws0.map(w=>graph(w).length+1.5),tot=wts.reduce((a,b)=>a+b,0)||1,span=Math.max(.2,L.e-L.s)*.88;let acc=0;ws=wts.map(v=>{const r=L.s+span*acc/tot;acc+=v;return r})}
  const we=ws.map((v,i)=>i<n-1?Math.max(v+.05,ws[i+1]):Math.max(v+.15,L.e));
  L._tk=key;L._tm={ws,we};return L._tm}
-function zones(idx,W,H){const st=S.style,side=r=>({cx:(r?W*(1-st.sideX):W*st.sideX)+st.ox*W,cy:H*st.sideY+st.oy*H,maxW:st.sideW*W});
- switch(st.area){case 'alt':return[side(idx%2===0)];case 'right':return[side(true)];case 'left':return[side(false)];case 'split':return[side(true),side(false)]}
+function zones(L,W,H){const st=S.style,side=r=>({cx:(r?W*(1-st.sideX):W*st.sideX)+st.ox*W,cy:H*st.sideY+st.oy*H,maxW:st.sideW*W}),ctr=()=>({cx:W/2+st.ox*W,cy:(st.pos==='top'?H*.17:st.pos==='bottom'?H*.8:H*.5)+st.oy*H,maxW:st.width*W});
+ if(L.pos)return[{cx:L.pos.x*W,cy:L.pos.y*H,maxW:(L.side==='c'||st.area==='center'?st.width:st.sideW)*W}];
+ if(L.side==='r')return[side(true)];if(L.side==='l')return[side(false)];if(L.side==='c')return[ctr()];
+ switch(st.area){case 'alt':return[side(parityIdx(L)%2===0)];case 'right':return[side(true)];case 'left':return[side(false)];case 'split':return[side(true),side(false)]}
  return[{cx:W/2+st.ox*W,cy:(st.pos==='top'?H*.17:st.pos==='bottom'?H*.8:H*.5)+st.oy*H,maxW:st.width*W}]}
 function layout(g,L,W,H,k){
- const st=S.style,fs=st.size*k,idx=S.lines.indexOf(L),key=[L.text,st.font,st.weight,fs,st.ls,st.width,W,H,st.align,st.pos,st.ox,st.oy,st.lh,fontsVer,st.area,st.sideW,st.sideX,st.sideY,idx].join('|');
+ const st=S.style,fs=st.size*k,idx=parityIdx(L)+'|'+(L.side||'')+'|'+(L.pos?L.pos.x.toFixed(4)+','+L.pos.y.toFixed(4):'')+'|'+(L.g||''),key=[L.text,st.font,st.weight,fs,st.ls,st.width,W,H,st.align,st.pos,st.ox,st.oy,st.lh,fontsVer,st.area,st.sideW,st.sideX,st.sideY,idx].join('|');
  if(L._lk===key)return L._lay;
  g.save();g.font=fontStr(fs);g.direction='ltr';
  const ls=st.ls*k,sp=g.measureText(' ').width+ls;
  const words=wordsOf(L).map((t,i)=>{const gs=graph(t),pre=[];let acc='';gs.forEach((c,j)=>{acc+=c;pre.push(g.measureText(acc).width+j*ls)});return{i,text:t,rtl:!isLTR(t),gs,pre,w:pre[pre.length-1]||0}});
  g.restore();
 
- const Z=zones(idx,W,H),k2=Z.length>1?Math.ceil(words.length/2):words.length,groups=Z.length>1?[[Z[0],words.slice(0,k2)],[Z[1],words.slice(k2)]]:[[Z[0],words]];
+ const Z=zones(L,W,H),k2=Z.length>1?Math.ceil(words.length/2):words.length,groups=Z.length>1?[[Z[0],words.slice(0,k2)],[Z[1],words.slice(k2)]]:[[Z[0],words]];
  let x0=1e9,x1=-1e9,Y0=1e9,Y1=-1e9;const lh=fs*st.lh;
  for(const [z,gw] of groups){const maxW=z.maxW,cx=z.cx,ay=z.cy,rows=[];let cur=[],cw=0;
  for(const w of gw){const add=(cur.length?sp:0)+w.w;if(cur.length&&cw+add>maxW){rows.push({ws:cur,w:cw});cur=[w];cw=w.w}else{cur.push(w);cw+=add}}
@@ -539,7 +554,7 @@ function layout(g,L,W,H,k){
    w.gl=w.gs.map((c,j)=>{const s0=j?w.pre[j-1]+ls:0,e0=w.pre[j];return{ch:c,w:e0-s0,x:w.rtl?w.x+w.w-e0:w.x+s0}});
    x0=Math.min(x0,w.x);x1=Math.max(x1,w.x+w.w)}
   y+=lh}}
- const lay={words,fs,cx:(x0+x1)/2,cy:(Y0+Y1)/2,x0,x1,y0:Y0,y1:Y1};L._lk=key;L._lay=lay;return lay}
+ const lay={words,fs,cx:(x0+x1)/2,cy:(Y0+Y1)/2,x0,x1,y0:Y0,y1:Y1,zx:Z[0].cx/W,zy:Z[0].cy/H};L._lk=key;L._lay=lay;return lay}
 
 /* ---------- text animation ---------- */
 function aIn(n,p,u,fs,t){const o={a:1,dx:0,dy:0,s:1,sx:1,sy:1,r:0,b:0,clip:1,clipS:0,soft:0,rgb:0,glow:0,base:false};
@@ -612,19 +627,24 @@ function rgbSplit(g,fn,d){g.save();g.globalCompositeOperation='screen';g.globalA
  g.save();g.translate(-d,0);g.filter='none';const f1=g.fillStyle;fnTint(g,fn,'#ff2a55');g.restore();
  g.save();g.translate(d,d*.3);fnTint(g,fn,'#21e6ff');g.restore();g.restore()}
 function fnTint(g,fn,col){const st=S.style,c=st.color,gr=st.grad;st.color=col;st.grad=false;try{fn()}finally{st.color=c;st.grad=gr}}
-function drawLyrics(g,W,H,t,k,pass){const st=S.style,lead=st.inDur*.45;
- for(const L of S.lines){if(!L.text.trim()||t<L.s-3||(!st.hold&&t>L.e+st.outDur+3))continue;
+const VIS=[];
+function nextSame(L){const sd=lineSide(L),i=S.lines.indexOf(L);for(let j=i+1;j<S.lines.length;j++){const q=S.lines[j];if(q.g==='title')continue;if(lineSide(q)===sd)return q}return null}
+function drawLyrics(g,W,H,t,k,pass){const base=S.style;
+ for(const L of S.lines){S.style=styleOf(L);try{drawLine(g,W,H,t,k,pass,L)}finally{S.style=base}}}
+function drawLine(g,W,H,t,k,pass,L){const st=S.style,lead=st.inDur*.45;
+ {if(!L.text.trim()||t<L.s-3||(!st.hold&&t>L.e+st.outDur+3))return;
   const lay=layout(g,L,W,H,k),tm=timing(L),fs=lay.fs,units=[];g.font=fontStr(fs);
   if(st.unit==='line')units.push({items:lay.words.map(w=>({w})),start:L.s-lead,px:lay.cx,py:lay.cy,x0:lay.x0,x1:lay.x1,y0:lay.y0,y1:lay.y1,rtl:true});
   else if(st.unit==='word')lay.words.forEach((w,i)=>units.push({items:[{w}],start:st.reveal==='sung'?tm.ws[i]-lead:L.s-lead+i*st.stagger,px:w.x+w.w/2,py:w.y-fs*.33,x0:w.x,x1:w.x+w.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl}));
   else{let u=0;lay.words.forEach((w,i)=>{const n=w.gl.length,sd=tm.we[i]-tm.ws[i];w.gl.forEach((q,j)=>{
    units.push({items:[{w,j}],start:st.reveal==='sung'?tm.ws[i]+Math.min(sd*.8,n*.06)*(j/n)-lead:L.s-lead+u*st.stagger*.5,px:q.x+q.w/2,py:w.y-fs*.33,x0:q.x,x1:q.x+q.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl});u++})})}
-  const inN=L.a||st.inA,nU=units.length,li=S.lines.indexOf(L),nx=st.hold?S.lines[li+(st.area==='alt'?2:1)]:null,dE=nx?Math.max(L.e,nx.s-.05):L.e;
+  const inN=L.a||st.inA,nU=units.length,nx=st.hold&&L.g!=='title'?nextSame(L):null,dE=nx?Math.max(L.e,nx.s-.05):L.e;let shown=false;
   units.forEach((U,ui)=>{const pin=(t-U.start)/st.inDur;if(pin<=0)return;
    const os=dE+(st.unit==='letter'?ui*st.stagger*.15:ui*st.stagger*.35),po=(t-os)/st.outDur;if(po>=1)return;
    const a=aIn(inN,clamp(pin,0,1),ui+L.id*31,fs,t),b=aOut(st.outA,clamp(po,0,1),ui+L.id*17,fs);
    const tm2=S.mot.all*S.mot.text,o={a:a.a*b.a,dx:(a.dx+b.dx)*tm2,dy:(a.dy+b.dy)*tm2,s:1+(a.s*b.s-1)*tm2,sx:1+(a.sx-1)*tm2,sy:1+(a.sy-1)*tm2,r:(a.r+b.r)*tm2,bl:(a.b+b.b)*tm2,clip:Math.min(a.clip,b.clip),clipS:Math.max(a.clipS,b.clipS),soft:a.soft,rgb:a.rgb*tm2,glow:a.glow};
    if(o.a<=.003)return;
+   if(!shown){shown=true;if(!VIS.some(v=>v.L===L))VIS.push({L,x0:lay.x0,x1:lay.x1,y0:lay.y0,y1:lay.y1,zx:lay.zx,zy:lay.zy})}
    g.save();g.globalAlpha=clamp(o.a,0,1);const py=a.base?U.y1-fs*.35:U.py;
    g.translate(U.px+o.dx,py+o.dy);g.rotate(o.r);g.scale(o.s*o.sx,o.s*o.sy);g.translate(-U.px,-py);
    if(o.bl>.4)g.filter=`blur(${o.bl.toFixed(1)}px)`;
@@ -693,7 +713,7 @@ function post(g,W,H,t,k){const fx=S.fx,A=fx.gradeAmt;g.save();
  if(fx.grain>0){if(!grainPat){const c=mk(256,256),x=c.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);grainPat=g.createPattern(c,'repeat')}
   g.globalCompositeOperation='overlay';g.globalAlpha=fx.grain*.3;const ox=Math.random()*256|0,oy=Math.random()*256|0;g.translate(-ox,-oy);g.fillStyle=grainPat;g.fillRect(0,0,W+256,H+256)}
  g.restore()}
-function render(g,W,H,t){const k=Math.min(W,H)/1080,cam=camera(t),be=beatEnv(t);
+function render(g,W,H,t){VIS.length=0;const k=Math.min(W,H)/1080,cam=camera(t),be=beatEnv(t);
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.fillStyle='#000';g.fillRect(0,0,W,H);
  g.save();const MB=S.mot.all*S.mot.beat,bz=1+be*S.motion.beatZoom*.035*MB;let sx=0,sy=0;
  if(S.motion.shake>0&&be>.01){const bi=beatIdx(t);sx=(rnd(bi*3+1)-.5)*be*S.motion.shake*40*k*MB;sy=(rnd(bi*3+2)-.5)*be*S.motion.shake*40*k*MB}
@@ -775,7 +795,7 @@ function sortLines(){S.lines.sort((a,b)=>a.s-b.s)}
 function after(msg,keepAuto){if(!keepAuto)SEL.forEach(L=>L.auto=false);sortLines();renderLines();syncLyrText();pushUndo();selInfo();dirty=true;if(msg)toast(msg)}
 function selOrCur(){if(SEL.size)return[...SEL].sort((a,b)=>a.s-b.s);const L=curLine();return L?[L]:[]}
 function moveGroup(g,dt){const mn=Math.min(...g.map(L=>L.s)),mx=Math.max(...g.map(L=>L.e));dt=clamp(dt,-mn,S.dur-mx);for(const L of g){L.s+=dt;L.e+=dt;if(L.wt)L.wt=L.wt.map(v=>Number.isFinite(v)?v+dt:v)}return dt}
-const cloneL=L=>({id:nid(),text:L.text,s:L.s,e:L.e,wt:L.wt?L.wt.slice():null,a:L.a||'',who:L.who||null});
+const cloneL=L=>({id:nid(),text:L.text,s:L.s,e:L.e,wt:L.wt?L.wt.slice():null,a:L.a||'',who:L.who||null,g:L.g||'',side:L.side||'',pos:L.pos?{...L.pos}:null});
 function opSelAll(){SEL.clear();S.lines.forEach(L=>SEL.add(L));selInfo()}
 function opDelete(){const g=selOrCur();if(!g.length)return;S.lines=S.lines.filter(L=>!g.includes(L));SEL.clear();if(g.includes(selLine))selLine=null;after(g.length===1?'השורה נמחקה':`נמחקו ${g.length} שורות`)}
 function opSplit(){const t=now(),g=(SEL.size?[...SEL]:S.lines).filter(L=>L.s+.05<t&&t<L.e-.05);if(!g.length)return toast('הסמן לא נמצא בתוך שורה. מזיזים אותו לנקודת החיתוך');let n=0;
@@ -802,6 +822,7 @@ $('#tZi').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp
 $('#tZo').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp(TL.pps/1.4,3,400);TL.scroll=Math.max(0,t*TL.pps-w/2);dirty=true};
 $('#tHelp').onclick=()=>{const rows=[['לחיצה על קובייה','בחירה'],['שיפט או קנטרול ולחיצה','הוספה לבחירה'],['גרירה על שטח ריק','בחירה של כמה שורות'],['גרירת קובייה','הזזה של כל השורות שנבחרו'],['גרירת הקצה של קובייה','שינוי התחלה או סוף'],['לחיצה כפולה על קובייה','עריכת הטקסט'],['לחיצה כפולה על שטח ריק','שורה חדשה'],['קנטרול Z / קנטרול Y','ביטול / חזרה'],['קנטרול A','בחירת הכול'],['קנטרול C / X / V','העתקה / גזירה / הדבקה בסמן'],['קנטרול D','שכפול'],['מקש Delete','מחיקה'],['מקש C (ב)','חיתוך בסמן'],['מקש M (צ)','איחוד עם השורה הבאה'],['מקש N (מ)','שורה חדשה בסמן'],['חיצים ימינה ושמאלה','הזזה בעשירית שנייה, עם שיפט בשנייה שלמה'],['מקש S (ד) / E (ק)','התחלה כאן / סוף כאן'],['רווח','ניגון ועצירה'],['אסקייפ','ביטול הבחירה']];
  modal('קיצורי עריכה',[h('table',{className:'keys'},h('tbody',null,...rows.map(([k,v])=>h('tr',null,h('td',null,k),h('td',null,v)))))],[['סגירה',closeModal,true]])};
+$('#tGrp').onchange=e=>{const v=e.target.value;e.target.value='-';if(v==='-')return;const g=selOrCur();if(!g.length)return;g.forEach(L=>{L.g=v;L._lk=null});after(`${g.length===1?'השורה סומנה':g.length+' שורות סומנו'} כ${GROUPS[v]}`,true)};
 $('#tUndo').onclick=undo;$('#tRedo').onclick=redo;
 tl.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){const r=tl.getBoundingClientRect(),x=e.clientX-r.left,t=(x-12+TL.scroll)/TL.pps;TL.pps=clamp(TL.pps*(e.deltaY<0?1.15:1/1.15),3,400);TL.scroll=Math.max(0,t*TL.pps-x+12)}else TL.scroll=Math.max(0,TL.scroll+e.deltaY+e.deltaX);dirty=true},{passive:false});
 
@@ -906,15 +927,16 @@ function onSet(k){if(k==='style.font'||k==='style.weight')loadFont();if(k==='dur
 $$('[data-ck]').forEach(box=>{const k=box.dataset.ck,src=VOC[box.dataset.src];for(const v in src)box.append(h('button',{textContent:src[v],on:{click:()=>{setK(k,v);syncUI();pushUndo();dirty=true;if(k==='style.inA'&&!P.playing)previewLine()}}},));box._vals=Object.keys(src)});
 function syncUI(){$$('[data-k]').forEach(el=>{const v=getK(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v;const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el)});
  $$('[data-ck]').forEach(box=>{const v=getK(box.dataset.ck);[...box.children].forEach((b,i)=>b.classList.toggle('on',box._vals[i]===v))});
- $$('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.style.unit));
- $$('#fonts button,#fontsP button').forEach(b=>b.classList.toggle('on',b.dataset.f===S.style.font));
+ $$('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===styleT().unit));$$('.edSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===ED));
+ $$('#fonts button,#fontsP button').forEach(b=>b.classList.toggle('on',b.dataset.f===styleT().font));
  $('#aspect').value=S.aspect;updAudUI();const cm=S.motion.cam;$('#camFollow').hidden=cm!=='follow';$('#camKeysBox').hidden=cm!=='keys';$('#camPreset').hidden=cm==='follow'||cm==='keys'||cm==='none'}
-$$('#unitSeg button').forEach(b=>b.onclick=()=>{S.style.unit=b.dataset.v;syncUI();pushUndo();dirty=true});
-function buildFonts(){const mkB=([n])=>h('button',{'data-f':n,title:n,hidden:FONT_BAD.has(n),on:{click:()=>{S.style.font=n;loadFont();syncUI();pushUndo()}}},h('i',{style:`font-family:"${n}",serif`},'שיר'),h('small',null,n));
+$$('#unitSeg button').forEach(b=>b.onclick=()=>{styleT().unit=b.dataset.v;S.lines.forEach(L=>L._lk=null);syncUI();pushUndo();dirty=true});
+function buildFonts(){const mkB=([n])=>h('button',{'data-f':n,title:n,hidden:FONT_BAD.has(n),on:{click:()=>{styleT().font=n;loadFont();S.lines.forEach(L=>L._lk=null);syncUI();pushUndo();dirty=true}}},h('i',{style:`font-family:"${n}",serif`},'שיר'),h('small',null,n));
  $('#fonts').replaceChildren(...FONTS.filter(f=>f[2]!=='p').map(mkB));$('#fontsP').replaceChildren(...FONTS.filter(f=>f[2]==='p').map(mkB));syncUI()}
-KITS.forEach((K,i)=>$('#kits').append(h('button',{className:'kit',style:`background:${K.bg};font-family:"${K.f}",Heebo`,textContent:K.n,on:{click:e=>{Object.assign(S.style,K.style);Object.assign(S.motion,K.motion);Object.assign(S.fx,K.fx);loadFont();syncUI();pushUndo();$$('.kit').forEach(k=>k.classList.toggle('on',k===e.currentTarget));S.lines.forEach(L=>L._lk=null);dirty=true;if(!P.playing)previewLine()}}})));
+KITS.forEach((K,i)=>$('#kits').append(h('button',{className:'kit',style:`background:${K.bg};font-family:"${K.f}",Heebo`,textContent:K.n,on:{click:e=>{Object.assign(styleT(),K.style);if(ED==='main'){Object.assign(S.motion,K.motion);Object.assign(S.fx,K.fx)}loadFont();syncUI();pushUndo();$$('.kit').forEach(k=>k.classList.toggle('on',k===e.currentTarget));S.lines.forEach(L=>L._lk=null);dirty=true;if(!P.playing)previewLine()}}})));
 $('#bFont').onclick=()=>$('#fFont').click();
-$('#fFont').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.some(x=>x[0]===name))FONTS.unshift([name,'','a']);S.style.font=name;buildFonts();fontsVer++;pushUndo();toast('הגופן נוסף: '+name)}catch(err){toast('לא הצלחתי לטעון את הגופן')}};
+$('#fFont').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.some(x=>x[0]===name))FONTS.unshift([name,'','a']);styleT().font=name;buildFonts();fontsVer++;pushUndo();toast('הגופן נוסף: '+name)}catch(err){toast('לא הצלחתי לטעון את הגופן')}};
+$$('.edSeg button').forEach(b=>b.onclick=()=>{ED=b.dataset.v;syncUI();toast('עורכים עכשיו את הסגנון של '+GROUPS[ED==='main'?'':ED]+'. השינויים חלים על השורות שמסומנות כך')});
 /* layers UI */
 function renderLayers(){const box=$('#layerList');box.replaceChildren(...[...S.layers].reverse().map(l=>h('div',{className:'lyr'+(l===selLayer?' on':''),on:{click:()=>{selLayer=l;renderLayers()}}},
  h('img',{src:l.thumb,alt:''}),h('span',{className:'nm',textContent:l.name}),h('span',{className:'tag',textContent:l.kind==='bg'?'רקע':'דמות'}),
@@ -943,12 +965,16 @@ function renderLines(){const box=$('#lineList'),opts=[['','כניסה לפי ה�
  box.replaceChildren(...S.lines.map((L,i)=>{const sel=h('select',{'aria-label':'כניסה לשורה',on:{change:e=>{L.a=e.target.value;pushUndo();dirty=true}}},...opts.map(([v,t])=>h('option',{value:v,textContent:t})));sel.value=L.a||'';
   const ts=h('input',{type:'text',value:fmt(L.s),'aria-label':'התחלה',on:{change:e=>{const v=parseT(e.target.value);if(Number.isFinite(v)){const os=L.s,oe=L.e;L.s=clamp(v,0,L.e-.1);rescaleWT(L,os,oe)}e.target.value=fmt(L.s);pushUndo();dirty=true}}});
   const te=h('input',{type:'text',value:fmt(L.e),'aria-label':'סוף',on:{change:e=>{const v=parseT(e.target.value);if(Number.isFinite(v)){const os=L.s,oe=L.e;L.e=clamp(v,L.s+.1,S.dur);rescaleWT(L,os,oe)}e.target.value=fmt(L.e);pushUndo();dirty=true}}});
+  const grp=h('select',{'aria-label':'סגנון השורה',title:'בית, פזמון או כותרת',on:{change:e=>{L.g=e.target.value||'';S.lines.forEach(q=>q._lk=null);pushUndo();dirty=true}}},...Object.entries(GROUPS).map(([v,t])=>h('option',{value:v,textContent:t})));grp.value=L.g||'';
+  const sdSel=h('select',{'aria-label':'צד',title:'באיזה צד השורה מופיעה',on:{change:e=>{L.side=e.target.value;L.pos=null;L._lk=null;renderLines();pushUndo();dirty=true}}},h('option',{value:'',textContent:'צד אוטומטי'}),h('option',{value:'r',textContent:'ימין'}),h('option',{value:'l',textContent:'שמאל'}),h('option',{value:'c',textContent:'מרכז'}));sdSel.value=L.side||'';
+  const posB=L.pos?h('button',{textContent:'איפוס מיקום',title:'החזרה למיקום האוטומטי',on:{click:()=>{L.pos=null;L._lk=null;renderLines();pushUndo();dirty=true}}}):null;
   const chars=S.layers.filter(l=>l.kind==='char');let who=null;
   if(chars.length){who=h('select',{'aria-label':'מי שר',title:'מי שר או מנגן בשורה הזו',on:{change:e=>{L.who=+e.target.value||null;pushUndo();dirty=true}}},h('option',{value:'',textContent:'בלי הגדלה'}),...chars.map(c=>h('option',{value:String(c.id),textContent:'מגדיל: '+c.name})));who.value=L.who?String(L.who):''}
   const n=h('div',{className:'ln'+(L===selLine||SEL.has(L)?' on':'')},
    h('div',{className:'t'},h('button',{textContent:'▶',title:'ניגון השורה',on:{click:()=>{selLine=L;SEL.clear();SEL.add(L);selInfo();seek(Math.max(0,L.s-.6));play()}}}),
     h('input',{type:'text',value:L.text,'aria-label':'טקסט השורה',on:{input:e=>{L.text=e.target.value;if(L.wt&&L.wt.length!==wordsOf(L).length)L.wt=null;dirty=true},change:()=>{pushUndo();syncLyrText()},focus:()=>{selLine=L;markLine();if(!P.playing)seek(L.s+Math.min(1.2,(L.e-L.s)/2))}}})),
-   h('div',{className:'m'},h('span',null,String(i+1)),ts,h('span',null,'עד'),te,sel,who,h('button',{textContent:'×',title:'מחיקה',on:{click:()=>{S.lines=S.lines.filter(x=>x!==L);renderLines();syncLyrText();pushUndo();dirty=true}}})));
+   h('div',{className:'m'},grp,sdSel,posB,sel,who),
+   h('div',{className:'m'},h('span',null,String(i+1)),ts,h('span',null,'עד'),te,h('button',{textContent:'×',title:'מחיקה',on:{click:()=>{S.lines=S.lines.filter(x=>x!==L);renderLines();syncLyrText();pushUndo();dirty=true}}})));
   n._L=L;return n}))}
 function syncLyrText(){$('#lyrText').value=S.lines.map(L=>L.text).join('\n')}
 function seqLayout(lines,t0){if(!lines.length)return;let t=clamp(t0,0,Math.max(0,S.dur-1));const ds=lines.map(L=>clamp(.42*wordsOf(L).length+.8,1.6,6)),need=ds.reduce((a,b)=>a+b+.25,0),room=S.dur-t-.2,f=need>room?Math.max(.3,room/need):1;
@@ -961,6 +987,8 @@ $('#bApply').onclick=()=>{const rows=$('#lyrText').value.split('\n').map(x=>x.tr
  S.lines=rows.map((t,i)=>{const o=old[i];if(o){if(o.text!==t){o.text=t;if(o.wt&&o.wt.length!==wordsOf(o).length)o.wt=null}return o}return{id:nid(),text:t,s:0,e:0,wt:null,a:'',who:null,auto:true}});
  const fresh=S.lines.filter(L=>!(L.e>L.s));if(fresh.length){const last=Math.max(0,...S.lines.filter(L=>L.e>L.s).map(L=>L.e));seqLayout(fresh,last+.3)}
  after(`${S.lines.length} שורות מוכנות. שורות שכבר תוזמנו נשארו במקומן`)};
+$('#bTitle').onclick=()=>{const first=S.lines.filter(L=>L.g!=='title').sort((a,b)=>a.s-b.s)[0],s0=.6,e0=first?Math.max(s0+1.5,first.s-.4):s0+4;
+ const L={id:nid(),text:'שם השיר',s:s0,e:Math.min(S.dur,e0),wt:null,a:'',who:null,g:'title',auto:false};S.lines.unshift(L);SEL.clear();SEL.add(L);selLine=L;after('נוספה כותרת. כותבים את שם השיר בשורה שנפתחה',true);focusLine(L)};
 $('#bSeq').onclick=()=>{if(!S.lines.length)return;seqLayout(S.lines,P.t);after('השורות סודרו ברצף מהסמן')};
 $('#bSpread').onclick=()=>{spread();after('השורות נפרסו על כל השיר')};
 $('#bAudio').onclick=()=>$('#fAud').click();$('#songTop').onclick=()=>$('#fAud').click();
@@ -1030,13 +1058,23 @@ document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLower
   case 'Comma':e.preventDefault();$('#adjEarly').click();break;case 'Period':e.preventDefault();$('#adjLate').click();break}});
 /* stage drag */
 let sd=null;const stage=$('#stage');
-stage.addEventListener('pointerdown',e=>{if(SY.on){tap();return}const r=cv.getBoundingClientRect();sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:tab==='text'?'text':(selLayer&&tab==='layers'?'layer':null),moved:false};
- if(sd.mode){stage.setPointerCapture(e.pointerId);sd.o=sd.mode==='text'?[S.style.ox,S.style.oy]:[selLayer.x,selLayer.y]}});
-stage.addEventListener('pointermove',e=>{if(!sd||!sd.mode)return;const dx=(e.clientX-sd.x)/sd.w,dy=(e.clientY-sd.y)/sd.h;sd.moved=true;
- if(sd.mode==='text'){S.style.ox=clamp(sd.o[0]+dx,-.5,.5);S.style.oy=clamp(sd.o[1]+dy,-.5,.5);syncUI()}else{selLayer.x=clamp(sd.o[0]+dx,-.7,.7);selLayer.y=clamp(sd.o[1]+dy,-.7,.7);renderLayers()}dirty=true});
-stage.addEventListener('pointerup',()=>{if(sd&&sd.moved)pushUndo();sd=null});
+stage.addEventListener('pointerdown',e=>{if(SY.on){tap();return}const r=cv.getBoundingClientRect();
+ const v=tab!=='layers'?hitLine(e):null;
+ if(v){const L=v.L;if(e.shiftKey||e.ctrlKey||e.metaKey)SEL.add(L);else{SEL.clear();SEL.add(L)}selLine=L;selInfo();
+  sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:'line',L,o:L.pos?[L.pos.x,L.pos.y]:[v.zx,v.zy],moved:false};stage.setPointerCapture(e.pointerId);dirty=true;return}
+ sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:tab==='text'?'text':(selLayer&&tab==='layers'?'layer':null),moved:false};
+ if(sd.mode){stage.setPointerCapture(e.pointerId);const st=styleT();sd.o=sd.mode==='text'?[st.ox,st.oy]:[selLayer.x,selLayer.y]}
+ else if(SEL.size){SEL.clear();selInfo()}});
+stage.addEventListener('pointermove',e=>{if(!sd||!sd.mode){const v=tab!=='layers'&&!SY.on?hitLine(e):null,L=v?v.L:null;if(L!==hoverL){hoverL=L;stage.style.cursor=L?'move':'';dirty=true}return}
+ const dx=(e.clientX-sd.x)/sd.w,dy=(e.clientY-sd.y)/sd.h;if(Math.abs(dx)+Math.abs(dy)>.002)sd.moved=true;if(!sd.moved)return;
+ if(sd.mode==='line'){let x=clamp(sd.o[0]+dx,0,1);sd.snapX=Math.abs(x-.5)<.012&&!e.altKey;if(sd.snapX)x=.5;sd.L.pos={x,y:clamp(sd.o[1]+dy,0,1)};sd.L._lk=null}
+ else if(sd.mode==='text'){const st=styleT();st.ox=clamp(sd.o[0]+dx,-.5,.5);st.oy=clamp(sd.o[1]+dy,-.5,.5);S.lines.forEach(L=>L._lk=null);syncUI()}
+ else{selLayer.x=clamp(sd.o[0]+dx,-.7,.7);selLayer.y=clamp(sd.o[1]+dy,-.7,.7);renderLayers()}dirty=true});
+stage.addEventListener('pointerup',()=>{if(sd&&sd.moved){if(sd.mode==='line'){renderLines();toast('המיקום של השורה נשמר. לחיצה כפולה עליה מחזירה אותה למקום האוטומטי')}pushUndo()}sd=null;dirty=true});
+stage.addEventListener('pointerleave',()=>{if(hoverL){hoverL=null;dirty=true}});
+stage.addEventListener('dblclick',e=>{const v=hitLine(e);if(v&&v.L.pos){v.L.pos=null;v.L._lk=null;renderLines();pushUndo();dirty=true;toast('השורה חזרה למיקום האוטומטי')}});
 stage.addEventListener('wheel',e=>{if(tab==='layers'&&selLayer){e.preventDefault();selLayer.scale=clamp(selLayer.scale*(e.deltaY<0?1.04:1/1.04),.2,3);renderLayers();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}
- else if(tab==='text'){e.preventDefault();S.style.size=clamp(S.style.size+(e.deltaY<0?3:-3),40,260);syncUI();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}},{passive:false});
+ else if(tab==='text'){e.preventDefault();const st=styleT();st.size=clamp(st.size+(e.deltaY<0?3:-3),40,260);syncUI();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}},{passive:false});
 $('#aspect').onchange=e=>{S.aspect=e.target.value;setCanvasRes(previewShort());fitStage();pushUndo()};
 
 /* ---------- motion UI ---------- */
@@ -1061,10 +1099,10 @@ function renderKeys(){const box=$('#keyList');if(!box)return;
 /* ---------- undo ---------- */
 const UN={st:[],i:-1};
 const lprops=l=>({id:l.id,name:l.name,kind:l.kind,fit:l.fit,x:l.x,y:l.y,scale:l.scale,depth:l.depth,breathe:l.breathe,wind:l.wind,sway:l.sway,focus:l.focus||0,bob:l.bob||0,flick:l.flick||0,blur:l.blur,flip:l.flip,vis:l.vis,seed:l.seed,demo:!!l.demo});
-const snap=()=>JSON.stringify({aspect:S.aspect,dur:S.dur,bpm:S.bpm,style:S.style,motion:S.motion,mot:S.mot,camKeys:S.camKeys,fx:S.fx,exp:S.exp,lines:S.lines.map(L=>({id:L.id,text:L.text,s:L.s,e:L.e,wt:L.wt,a:L.a,who:L.who||null,auto:L.auto!==false})),layers:S.layers.map(lprops)});
+const snap=()=>JSON.stringify({aspect:S.aspect,dur:S.dur,bpm:S.bpm,style:S.style,styles:S.styles,motion:S.motion,mot:S.mot,camKeys:S.camKeys,fx:S.fx,exp:S.exp,lines:S.lines.map(L=>({id:L.id,text:L.text,s:L.s,e:L.e,wt:L.wt,a:L.a,who:L.who||null,auto:L.auto!==false,g:L.g||'',side:L.side||'',pos:L.pos||null})),layers:S.layers.map(lprops)});
 const LM=new Map();
 function pushUndo(){S.layers.forEach(l=>LM.set(l.id,l));const s=snap();if(UN.st[UN.i]===s)return;UN.st=UN.st.slice(0,UN.i+1);UN.st.push(s);if(UN.st.length>100)UN.st.shift();UN.i=UN.st.length-1}
-function restore(s){const o=JSON.parse(s);SEL.clear();selLine=null;S.aspect=o.aspect;S.dur=AU.buf?Math.round(AU.buf.duration*10)/10:o.dur;S.bpm=o.bpm;Object.assign(S.style,o.style);Object.assign(S.motion,o.motion);Object.assign(S.mot,o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx);Object.assign(S.exp,o.exp);
+function restore(s){const o=JSON.parse(s);SEL.clear();selLine=null;if(o.styles)S.styles=JSON.parse(JSON.stringify(o.styles));S.aspect=o.aspect;S.dur=AU.buf?Math.round(AU.buf.duration*10)/10:o.dur;S.bpm=o.bpm;Object.assign(S.style,o.style);Object.assign(S.motion,o.motion);Object.assign(S.mot,o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx);Object.assign(S.exp,o.exp);
  S.lines=o.lines.map(L=>Object.assign({},L));S.layers=o.layers.filter(p=>LM.has(p.id)).map(p=>Object.assign(LM.get(p.id),p));if(selLayer&&!S.layers.includes(selLayer))selLayer=null;
  setCanvasRes(previewShort());fitStage();gridBeats();syncUI();loadFont();renderLayers();renderLines();syncLyrText();renderKeys();selInfo();dirty=true}
 function undo(){if(UN.i>0){UN.i--;restore(UN.st[UN.i]);toast('בוטל')}else toast('אין עוד מה לבטל')}function redo(){if(UN.i<UN.st.length-1){UN.i++;restore(UN.st[UN.i]);toast('שוחזר')}}
@@ -1083,7 +1121,7 @@ const imgFrom=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>{c
 $('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadProject(JSON.parse(await f.text()));toast('הפרויקט נפתח')}catch(err){console.warn(err);toast('הקובץ לא נראה כמו פרויקט של קליפון')}};
 async function loadProject(o){pause();
  const layers=[],idm={};for(const p of o.layers||[]){const cv=await imgFrom(p.src),orig=p.orig?await imgFrom(p.orig):cv;const id=nid();idm[p.id]=id;const l=Object.assign(newLayer(cv,p.name,p.kind),p,{id,cv,orig,ver:1,demo:false});delete l.src;l.thumb=thumb(cv);layers.push(l)}
- S.layers=layers;selLayer=null;S.aspect=o.aspect||'9:16';S.bpm=o.bpm||96;Object.assign(S.style,o.style||{});Object.assign(S.motion,o.motion||{});Object.assign(S.mot,{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx||{});Object.assign(S.exp,o.exp||{});
+ S.layers=layers;selLayer=null;S.aspect=o.aspect||'9:16';S.bpm=o.bpm||96;Object.assign(S.style,o.style||{});for(const k of ['chorus','title'])S.styles[k]=Object.assign({},S.styles[k],o.styles&&o.styles[k]||{});Object.assign(S.motion,o.motion||{});Object.assign(S.mot,{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx||{});Object.assign(S.exp,o.exp||{});
  S.lines=(o.lines||[]).map(L=>Object.assign({wt:null,a:''},L,{id:nid(),who:L.who!=null?idm[L.who]||null:null}));
  if(o.audio)await loadAudioBytes(unb64(o.audio),o.audioName||'שיר');else if(AU.buf){S.dur=Math.round(AU.buf.duration*10)/10;toast('הפרויקט נפתח, והשיר שטענת נשאר')}else{S.dur=o.dur||26;gridBeats()}
  P.t=o.startAt||0;setCanvasRes(previewShort());fitStage();syncUI();loadFont();renderLayers();renderLines();renderKeys();syncLyrText();fitTl();pushUndo();dirty=true}
@@ -1105,11 +1143,21 @@ $('#exportBtn').onclick=async()=>{if(EXP.on)return;const mm=pickMime();if(!mm||!
  P.t=0;P.rate=1;$('#rate').value='1';rec.start(250);play()};
 function finishExport(){if(EXP.on&&EXP.rec&&EXP.rec.state!=='inactive')setTimeout(()=>{try{EXP.rec.stop()}catch(e){}},150)}
 
+/* ---------- on-canvas line handles ---------- */
+let hoverL=null;
+function overlay(g){const W=cv.width,H=cv.height,u=Math.max(1,W/700);g.save();g.setTransform(1,0,0,1,0,0);g.filter='none';g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ for(const v of VIS){const sel=SEL.has(v.L),hov=v.L===hoverL;if(!sel&&!hov)continue;const p=8*u;g.setLineDash(sel?[]:[6*u,4*u]);g.lineWidth=(sel?2:1.4)*u;g.strokeStyle=sel?'rgba(255,207,92,.95)':'rgba(255,255,255,.7)';g.strokeRect(v.x0-p,v.y0-p,v.x1-v.x0+p*2,v.y1-v.y0+p*2);
+  if(sel){g.setLineDash([]);g.fillStyle='rgba(255,207,92,.95)';g.beginPath();g.arc((v.x0+v.x1)/2,v.y0-p,4*u,0,7);g.fill()}}
+ if(sd&&sd.mode==='line'&&sd.snapX){g.setLineDash([4*u,4*u]);g.strokeStyle='rgba(255,90,78,.8)';g.lineWidth=u;g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke()}
+ g.restore()}
+function hitLine(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*cv.width,y=(e.clientY-r.top)/r.height*cv.height,p=12*cv.width/r.width;
+ for(let i=VIS.length-1;i>=0;i--){const v=VIS[i];if(x>=v.x0-p&&x<=v.x1+p&&y>=v.y0-p&&y<=v.y1+p)return v}return null}
+
 /* ---------- loop ---------- */
 let lastTc='';
 function frame(){let t=now();
  if(P.playing&&t>=S.dur){pause();P.t=S.dur;t=S.dur;finishExport()}
- if(P.playing||dirty){render(gx,cv.width,cv.height,t);drawTl(t);
+ if(P.playing||dirty){render(gx,cv.width,cv.height,t);if(!EXP.on)overlay(gx);drawTl(t);
   if(P.playing){const d=devicePixelRatio||1,W=tl.width/d,x=tx(t);if(x>W-40||x<0){TL.scroll=Math.max(0,t*TL.pps-W*.25)}}
   if(EXP.on)$('#mBar i').style.width=(t/S.dur*100).toFixed(1)+'%';dirty=false}
  updAdj(t);const tc=fmt(t)+' / '+fmt(S.dur);if(tc!==lastTc){$('#tc').textContent=tc;lastTc=tc}
