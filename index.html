@@ -97,6 +97,7 @@ h3{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 body.syncing #tapBtn{display:inline-block}
 .tl{grid-row:3;grid-column:2;background:var(--panel);border-top:1px solid var(--line);position:relative;direction:ltr}
 .tl canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.drop{position:fixed;inset:0;z-index:50;background:rgba(15,14,17,.82);border:3px dashed var(--acc);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;pointer-events:none}.drop[hidden]{display:none}
 .toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
@@ -134,7 +135,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <option value="9:16">אנכי 9:16</option><option value="16:9">רחב 16:9</option><option value="1:1">ריבוע 1:1</option><option value="4:5">פוסט 4:5</option>
    </select>
    <button id="undo" title="ביטול">↶</button><button id="redo" title="חזרה">↷</button>
-   <button id="sampleBtn">דוגמה</button><button id="openProj">פתיחה</button><button id="saveProj">שמירה</button>
+   <button id="songTop" class="pri" style="background:#2a2530;border-color:var(--acc);color:var(--ink)">♪ טעינת שיר</button><button id="sampleBtn">דוגמה</button><button id="openProj">פתיחה</button><button id="saveProj">שמירה</button>
    <button id="install" hidden>התקנה כאפליקציה</button>
    <button id="exportBtn" class="pri">ייצוא וידאו</button>
   </div>
@@ -333,6 +334,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
  <footer class="tl" id="tlbox"><canvas id="tl"></canvas></footer>
 </div>
 
+<div class="drop" id="drop" hidden>שחררו כאן שיר, תמונה או פרויקט</div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div class="bar" id="mBar" hidden><i></i></div><div class="row" id="mBtns"></div></div></div>
 <input type="file" id="fImg" accept="image/*" hidden>
@@ -676,7 +678,7 @@ function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=ge
  const stepS=TL.pps>60?1:TL.pps>20?5:TL.pps>8?10:30;
  for(let s=0;s<=S.dur;s+=stepS){const x=tx(s);if(x<-20||x>W+20)continue;tg.fillRect(x,0,1,6);tg.textAlign='left';tg.fillText(fmt(s).replace(/\.\d$/,''),x+3,2)}
  if(AU.peaks){const n=AU.peaks.length,y0=40,hh=22;tg.fillStyle='rgba(255,90,78,.45)';for(let x=0;x<W;x+=2){const tt=(x-12+TL.scroll)/TL.pps;if(tt<0||tt>S.dur)continue;const v=AU.peaks[Math.min(n-1,Math.floor(tt/AU.buf.duration*n))]||0;tg.fillRect(x,y0-v*hh,1.5,v*hh*2)}}
- else{tg.fillStyle=mute;tg.textAlign='left';tg.fillText('אין שיר טעון · ציר זמן של הדגמה',14,28)}
+ else{tg.fillStyle=mute;tg.textAlign='left';tg.fillText('אין שיר טעון · לוחצים על טעינת שיר למעלה, או גוררים קובץ שיר לחלון',14,28)}
  tg.fillStyle='rgba(255,207,92,.7)';for(const b of AU.beats){const x=tx(b);if(x>=0&&x<=W)tg.fillRect(x,64,1,5)}
  const y1=74,y2=H-8;
  S.lines.forEach((L,i)=>{const a=tx(L.s),b=tx(L.e);if(b<0||a>W)return;const on=L===selLine,act=t>=L.s&&t<=L.e;
@@ -854,8 +856,20 @@ $('#bApply').onclick=()=>{const rows=$('#lyrText').value.split('\n').map(s=>s.tr
  const bad=S.lines.some(L=>!(L.e>L.s));if(!had||bad){if(had){let t=Math.max(...S.lines.filter(L=>L.e>L.s).map(L=>L.e),0)+.2;S.lines.forEach(L=>{if(!(L.e>L.s)){L.s=t;L.e=Math.min(S.dur,t+3);t+=3.2}})}else spread()}
  renderLines();pushUndo();dirty=true;toast(`${S.lines.length} שורות מוכנות`)};
 $('#bSpread').onclick=()=>{spread();renderLines();pushUndo();dirty=true};
-$('#bAudio').onclick=()=>$('#fAud').click();
-$('#fAud').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{toast('טוען ומנתח את השיר…');await loadAudioBytes(await f.arrayBuffer(),f.name);toast('השיר נטען. עכשיו אפשר לסנכרן מילים')}catch(err){console.warn(err);toast('לא הצלחתי לפענח את הקובץ')}};
+$('#bAudio').onclick=()=>$('#fAud').click();$('#songTop').onclick=()=>$('#fAud').click();
+async function loadAudioFile(f){try{toast('טוען ומנתח את השיר…');await loadAudioBytes(await f.arrayBuffer(),f.name);toast('השיר נטען: '+f.name+'. עכשיו אפשר לסנכרן מילים בלשונית המילים')}catch(err){console.warn(err);toast('לא הצלחתי לפענח את הקובץ. נסו קובץ MP3 או WAV')}}
+$('#fAud').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadAudioFile(f)};
+/* drag and drop anywhere */
+let dragN=0;
+addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dragN++;$('#drop').hidden=false}});
+addEventListener('dragleave',()=>{dragN=Math.max(0,dragN-1);if(!dragN)$('#drop').hidden=true});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();dragN=0;$('#drop').hidden=true;
+ for(const f of [...(e.dataTransfer?.files||[])]){const n=f.name.toLowerCase(),ty=f.type||'';
+  if(ty.startsWith('audio/')||ty.startsWith('video/')||/\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|webm|mp4)$/.test(n))await loadAudioFile(f);
+  else if(ty.startsWith('image/')||/\.(png|jpe?g|webp|gif|avif)$/.test(n)){try{const c=await fileToCanvas(f),hasBg=S.layers.some(l=>!l.demo&&l.kind==='bg');addLayer(newLayer(c,f.name.replace(/\.[^.]+$/,''),hasBg?'char':'bg'));toast(hasBg?'נוספה דמות. אם יש לה רקע אחיד, לוחצים על הסרת רקע אחיד':'נוסף רקע')}catch(err){toast('לא הצלחתי לפתוח את התמונה')}}
+  else if(/\.json$/.test(n)){try{await loadProject(JSON.parse(await f.text()));toast('הפרויקט נפתח')}catch(err){toast('הקובץ לא נראה כמו פרויקט של קליפון')}}
+  else toast('סוג הקובץ לא מוכר: '+f.name)}});
 /* sync */
 const SY={on:false,mode:'word',li:0,wi:0};
 function startSync(){if(!S.lines.length)return toast('קודם מוסיפים שורות מילים');SY.on=true;SY.mode=$('#syncMode').value;SY.li=0;SY.wi=0;S.lines.forEach(L=>L._ended=false);
