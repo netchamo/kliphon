@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>קליפון · סטודיו קליפ מילים</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@100..900&display=swap">
 <style>
 /* VOICE: a confident night-session studio tool, playful in the preview, calm in the controls
    IDEA: a film editing bay: dark console around one glowing monitor
@@ -244,7 +244,9 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <h3>גופן אומנותי</h3>
     <div class="fonts" id="fonts"></div>
     <details><summary>גופנים פשוטים</summary><div class="fonts" id="fontsP"></div></details>
-    <div class="row"><select data-k="style.weight" aria-label="משקל"><option value="300">דק</option><option value="400">רגיל</option><option value="700">מודגש</option><option value="900">שחור</option></select><button id="bFont">גופן משלי</button></div>
+    <label class="ctl">עובי הגופן<input type="range" data-k="style.weight" min="100" max="900" step="50"><output></output></label>
+    <p class="hint">בגופנים שתומכים בזה אפשר לבחור עובי ביניים, למשל 500 או 600 במקום מודגש מלא. בגופנים בעובי אחד המחוון לא משנה.</p>
+    <div class="row"><button id="bFont">גופן משלי</button></div>
     <label class="ctl">גודל<input type="range" data-k="style.size" min="40" max="260" step="1"><output></output></label>
     <label class="ctl">רוחב שורה<input type="range" data-k="style.width" min=".3" max=".98" step=".01"><output></output></label>
     <label class="ctl">ריווח שורות<input type="range" data-k="style.lh" min=".8" max="1.8" step=".01"><output></output></label>
@@ -264,7 +266,9 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <label class="ctl">רוחב עמודה<input type="range" data-k="style.sideW" min=".12" max=".45" step=".005"><output></output></label>
     <label class="ctl">מרחק מהקצה<input type="range" data-k="style.sideX" min=".06" max=".4" step=".005"><output></output></label>
     <label class="ctl">גובה בצדדים<input type="range" data-k="style.sideY" min=".1" max=".9" step=".005"><output></output></label>
-    <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-k="style.hold" style="flex:none;width:20px;height:20px"><span>השורה נשארת עד שהשורה הבאה באותו צד נכנסת</span></label>
+    <label class="ctl c2" style="grid-template-columns:92px minmax(0,1fr)"><span>משך הופעה</span><select data-k="style.holdMode" aria-label="כמה זמן המילים נשארות"><option value="off">עד סוף השורה</option><option value="next">עד שעוברים למשפט הבא</option><option value="same">עד שהמשפט הבא באותו צד נכנס</option></select></label>
+    <label class="ctl">היעלמות מוקדמת<input type="range" data-k="style.holdEarly" min="0" max="2" step=".05"><output></output></label>
+    <p class="hint">"עד שעוברים למשפט הבא": כשהמצלמה מתחילה לעבור לצד השני, המילים בצד הקודם כבר נעלמות. "היעלמות מוקדמת" מקדימה את זה עוד יותר, בשניות.</p>
     <h3>מיקום ועומק</h3>
     <div class="chips" data-ck="style.layer" data-src="LAYERPOS"></div>
     <p class="hint">"מאחורי הדמות" מכניס את המילים בין הרקע לדמות. "משולב" מעביר מילה אחת מלפנים ואחת מאחור.</p>
@@ -286,6 +290,9 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <label class="ctl">מרווח רצף<input type="range" data-k="style.stagger" min="0" max=".25" step=".005"><output></output></label>
     <h3>הדגשה בזמן השירה</h3>
     <div class="chips" data-ck="style.emph" data-src="EMPH"></div>
+    <label class="ctl">עוצמת ההדגשה<input type="range" data-k="style.emphAmt" min="0" max="1" step=".01"><output></output></label>
+    <label class="ctl">ריכוך ההדגשה<input type="range" data-k="style.emphSoft" min="0" max="1" step=".01"><output></output></label>
+    <p class="hint">עוצמה נמוכה מקרבת את צבע ההדגשה לצבע הטקסט ומקטינה קפיצות. ריכוך הופך את מילוי הקריוקי למעבר רך, ואת שינויי הצבע והגודל להדרגתיים.</p>
     <h3>יציאה</h3>
     <div class="chips" data-ck="style.outA" data-src="OUT"></div>
     <label class="ctl">משך<input type="range" data-k="style.outDur" min=".1" max="1.5" step=".05"><output></output></label>
@@ -444,8 +451,8 @@ function h(tag,props,...kids){const e=document.createElement(tag);if(props)for(c
 
 /* ---------- vocab ---------- */
 /* artistic fonts first; plain fonts live in a folded list. A font whose Hebrew does not load is hidden. */
-const FONTS=[['Frank Ruhl Libre','wght@400;700;900','a'],['Bellefair','','a'],['Noto Rashi Hebrew','wght@400;700;900','a'],['David Libre','wght@400;700','a'],['Bona Nova','wght@400;700','a'],['Noto Serif Hebrew','wght@400;700;900','a'],['Solitreo','','a'],['Gveret Levin','','a'],['Karantina','wght@400;700','a'],['Amatic SC','wght@400;700','a'],['Suez One','','a'],['Secular One','','a'],['Playpen Sans Hebrew','wght@400;700','a'],['Rubik Dirt','','a'],['Rubik Distressed','','a'],['Rubik Burned','','a'],['Rubik Vinyl','','a'],['Rubik Wet Paint','','a'],['Rubik Spray Paint','','a'],['Rubik Marker Hatch','','a'],['Rubik Doodle Shadow','','a'],['Rubik Scribble','','a'],['Rubik Puddles','','a'],['Rubik Moonrocks','','a'],['Rubik Glitch','','a'],['Rubik 80s Fade','','a'],['Rubik Gemstones','','a'],['Rubik Storm','','a'],
- ['Rubik','wght@400;700;900','p'],['Heebo','wght@300;500;800','p'],['Assistant','wght@300;600;800','p'],['Alef','wght@400;700','p'],['Varela Round','','p'],['IBM Plex Sans Hebrew','wght@300;500;700','p'],['Miriam Libre','wght@400;700','p']];
+const FONTS=[['Frank Ruhl Libre','wght@300..900','a'],['Bellefair','','a'],['Noto Rashi Hebrew','wght@100..900','a'],['David Libre','wght@400;700','a'],['Bona Nova','wght@400;700','a'],['Noto Serif Hebrew','wght@100..900','a'],['Solitreo','','a'],['Gveret Levin','','a'],['Karantina','wght@400;700','a'],['Amatic SC','wght@400;700','a'],['Suez One','','a'],['Secular One','','a'],['Playpen Sans Hebrew','wght@100..800','a'],['Rubik Dirt','','a'],['Rubik Distressed','','a'],['Rubik Burned','','a'],['Rubik Vinyl','','a'],['Rubik Wet Paint','','a'],['Rubik Spray Paint','','a'],['Rubik Marker Hatch','','a'],['Rubik Doodle Shadow','','a'],['Rubik Scribble','','a'],['Rubik Puddles','','a'],['Rubik Moonrocks','','a'],['Rubik Glitch','','a'],['Rubik 80s Fade','','a'],['Rubik Gemstones','','a'],['Rubik Storm','','a'],
+ ['Rubik','wght@300..900','p'],['Heebo','wght@100..900','p'],['Assistant','wght@200..800','p'],['Alef','wght@400;700','p'],['Varela Round','','p'],['IBM Plex Sans Hebrew','wght@300;500;700','p'],['Miriam Libre','wght@400..700','p']];
 const FONT_BAD=new Set();
 function fontLink(n,w){const l=h('link',{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+(w?':'+w:'')+'&display=swap'});
  l.onload=()=>{if(!document.fonts)return;document.fonts.load(`400 24px "${n}"`,'אבג').then(a=>{if(!a.length)badFont(n)}).catch(()=>badFont(n))};l.onerror=()=>badFont(n);document.head.append(l)}
@@ -472,7 +479,7 @@ const KITS=[
 
 /* ---------- state ---------- */
 const S={aspect:'9:16',dur:26,bpm:96,lines:[],layers:[],
- style:{font:'Secular One',weight:400,size:118,lh:1.1,ls:0,width:.82,color:'#ffffff',hi:'#ffcf5c',grad:false,grad2:'#ff8a5c',stroke:0,strokeColor:'#14101a',glow:22,glowColor:'#ff4d8d',shadow:.35,pos:'center',align:'center',ox:0,oy:-.07,area:'center',sideW:.27,sideX:.15,sideY:.36,hold:false,hollow:false,extrude:0,extrudeColor:'#5a2e0c',layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',inDur:.5,stagger:.05,emph:'karaoke',outA:'blur',outDur:.4},
+ style:{font:'Secular One',weight:400,size:118,lh:1.1,ls:0,width:.82,color:'#ffffff',hi:'#ffcf5c',grad:false,grad2:'#ff8a5c',stroke:0,strokeColor:'#14101a',glow:22,glowColor:'#ff4d8d',shadow:.35,pos:'center',align:'center',ox:0,oy:-.07,area:'center',sideW:.27,sideX:.15,sideY:.36,hold:false,holdMode:'',emphAmt:1,emphSoft:0,hollow:false,extrude:0,extrudeColor:'#5a2e0c',layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',inDur:.5,stagger:.05,emph:'karaoke',outA:'blur',outDur:.4},
  motion:{textCam:true,textDepthAuto:true,textDepth:.3,cam:'float',amt:.6,speed:1,beatZoom:0,shake:0,dim:.5,fz:1.08,lean:.7,fy:0,ftr:1.8,intro:true,outro:true,drift:0},
  mot:{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},camKeys:[],
  fx:{part:'dust',dens:.6,partFront:.4,grade:'dream',gradeAmt:.5,leak:.3,vig:.55,grain:.2,clean:true},
@@ -532,7 +539,7 @@ function lineSide(L){const st=styleOf(L),PP=L.pos||headOf(L).pos;if(PP)return PP
 function followKeys(){const m=S.motion,K=[{t:0,z:1,x:0,y:0}];let prev=K[0];
  let first=true;S.lines.forEach(L=>{if(L.g==='title'||L.cont)return;const tg={z:m.fz,x:lineSide(L)*m.lean,y:m.fy};if(!first&&tg.x===prev.x)return;const wasFirst=first;first=false;
   if(wasFirst&&!m.intro){K[0]=Object.assign({t:0},tg);prev=tg;return}
-  const T=Math.max(K[K.length-1].t+.01,L.s-m.ftr*.6);K.push(Object.assign({t:T},{z:prev.z,x:prev.x,y:prev.y}));K.push(Object.assign({t:T+m.ftr},tg));prev=tg});
+  const pv=S.lines[S.lines.indexOf(L)-1],pE=pv&&pv.g!=='title'?Math.max(...groupOf(pv).map(M=>M.e))+(styleOf(pv).outDur||.4)*.5:0,T=Math.max(K[K.length-1].t+.01,Math.min(L.s-.1,Math.max(L.s-m.ftr*.6,pE)));K.push(Object.assign({t:T},{z:prev.z,x:prev.x,y:prev.y}));K.push(Object.assign({t:T+m.ftr},tg));prev=tg});
  if(m.outro&&S.lines.length){const T=Math.max(K[K.length-1].t+.01,S.lines[S.lines.length-1].e+.3);K.push(Object.assign({t:T},{z:prev.z,x:prev.x,y:prev.y}));K.push({t:T+m.ftr*1.3,z:1,x:0,y:0})}
  return K}
 const KP={active:false,sel:null};
@@ -620,6 +627,7 @@ function aOut(n,p,u,fs){const o={a:1,dx:0,dy:0,s:1,r:0,b:0,clip:1,clipS:0};if(p<
  case 'scatter':o.dx=(rnd(u*2.7)-.5)*fs*5*ei;o.dy=(rnd(u*4.9)-.5)*fs*3.5*ei;o.r=(rnd(u*1.3)-.5)*2.5*ei;o.a=1-p;break;
  case 'wipe':o.clipS=e;break}
  return o}
+function mixHex(a,b,t){if(!/^#[0-9a-f]{6}$/i.test(a)||!/^#[0-9a-f]{6}$/i.test(b))return t<.5?a:b;const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),m=(s)=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t);return'#'+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1)}
 function baseFill(g,y,fs){const st=S.style;if(!st.grad)return st.color;const gr=g.createLinearGradient(0,y-fs*.8,0,y+fs*.12);gr.addColorStop(0,st.color);gr.addColorStop(1,st.grad2);return gr}
 function paint(g,txt,x,y,dir,align,fs,o){const st=S.style;g.direction=dir;g.textAlign=align;g.textBaseline='alphabetic';
  if(!o.only){
@@ -638,40 +646,48 @@ function drawItems(g,U,L,tm,t,fs,pass,o){const st=S.style;
   const ws=tm.ws[i],we=tm.we[i],cur=t>=ws&&t<we,sung=t>=we,kf=clamp((t-ws)/Math.max(.05,we-ws),0,1),em=st.emph;
   let es=1,edx=0,edy=0,eg=0;
   if(t>=ws){const d=t-ws;
-   if(em==='pulse')es=1+.22*Math.exp(-d*7);
-   else if(em==='glow'&&cur)eg=40*Math.exp(-d*3)+12;
-   else if(em==='bounce'&&d<.35)edy=-fs*.18*Math.sin(Math.PI*d/.35);
-   else if(em==='jitter'&&cur){const f=Math.floor(t*30);edx=(rnd(f+i)-.5)*fs*.07;edy=(rnd(f*3+i)-.5)*fs*.07}}
-  if(em==='beat')es*=1+beatEnv(t)*.12*S.mot.all*S.mot.beat;
+   const EA=st.emphAmt==null?1:st.emphAmt,SO=st.emphSoft||0,dk=7-SO*4.5;
+   if(em==='pulse')es=1+.22*EA*(SO>0?Math.min(1,d/(.04+SO*.25)):1)*Math.exp(-d*dk);
+   else if(em==='glow'&&cur)eg=(40*Math.exp(-d*3)+12)*EA*(1-SO*.5);
+   else if(em==='bounce'&&d<.35+SO*.3){const bd=.35+SO*.3;edy=-fs*.18*EA*Math.sin(Math.PI*d/bd)}
+   else if(em==='jitter'&&cur){const f=Math.floor(t*(30-SO*20));edx=(rnd(f+i)-.5)*fs*.07*EA;edy=(rnd(f*3+i)-.5)*fs*.07*EA}}
+  if(em==='beat')es*=1+beatEnv(t)*.12*S.mot.all*S.mot.beat*(st.emphAmt==null?1:st.emphAmt);
   {const q=S.mot.all*S.mot.text;es=1+(es-1)*q;edx*=q;edy*=q}
   g.save();
   if(es!==1||edx||edy){const cx=w.x+w.w/2,cy=w.y-fs*.33;g.translate(cx+edx,cy+edy);g.scale(es,es);g.translate(-cx,-cy)}
   let fill=null,kar=null;
-  if(em==='karaoke'){if(sung)fill=st.hi;else if(cur)kar=kf}else if(em==='color'&&cur)fill=st.hi;
+  const EA2=st.emphAmt==null?1:st.emphAmt,SO2=st.emphSoft||0,HI=mixHex(st.color,st.hi,EA2);let cfa=0;
+  if(em==='karaoke'){if(sung)fill=HI;else if(cur)kar=kf}
+  else if(em==='color'){const fd=.02+SO2*.45;cfa=t<ws?0:t<we?Math.min(1,(t-ws)/fd):Math.max(0,1-(t-we)/fd);if(cfa>=.999)fill=HI}
   const og={glow:eg+(o.glow||0)};
-  if(it.j!=null){const q=w.gl[it.j];let f=fill;if(em==='karaoke'&&cur){const lt=ws+(we-ws)*(it.j/w.gl.length);f=t>=lt?st.hi:null}
+  if(it.j!=null){const q=w.gl[it.j];let f=fill;if(em==='karaoke'&&cur){const lt=ws+(we-ws)*(it.j/w.gl.length);f=t>=lt?HI:null}
    if(o.rgb>.5)rgbSplit(g,()=>paint(g,q.ch,q.x,w.y,'ltr','left',fs,{only:true,fill:'#fff'}),o.rgb);
    paint(g,q.ch,q.x,w.y,'ltr','left',fs,{fill:f,glow:og.glow})}
   else{if(o.rgb>.5)rgbSplit(g,()=>drawWord(g,w,fs,{only:true,fill:'#fff'}),o.rgb);
    drawWord(g,w,fs,{fill,glow:og.glow});
-   if(kar>0){g.save();g.beginPath();const sw=w.w*kar;if(w.rtl)g.rect(w.x+w.w-sw,w.y-fs*1.3,sw,fs*1.8);else g.rect(w.x,w.y-fs*1.3,sw,fs*1.8);g.clip();drawWord(g,w,fs,{only:true,fill:st.hi});g.restore()}}
+   if(kar>0){const band=SO2*w.w*.6,full=w.w*kar*(1+SO2*.6),solid=Math.max(0,full-band),N=band>1?8:0;
+     const slab=(a0,a1,al)=>{if(a1<=a0)return;g.save();g.globalAlpha*=al;g.beginPath();if(w.rtl)g.rect(w.x+w.w-a1,w.y-fs*1.3,a1-a0,fs*1.8);else g.rect(w.x+a0,w.y-fs*1.3,a1-a0,fs*1.8);g.clip();drawWord(g,w,fs,{only:true,fill:HI});g.restore()};
+     slab(0,Math.min(w.w,solid),1);for(let j=0;j<N;j++){const a0=solid+j*band/N;if(a0>=w.w)break;slab(a0,Math.min(w.w,a0+band/N+.5),1-(j+.5)/N)}}
+   if(cfa>0&&cfa<.999){g.save();g.globalAlpha*=cfa;drawWord(g,w,fs,{only:true,fill:HI});g.restore()}}
   g.restore()}}
 function rgbSplit(g,fn,d){g.save();g.globalCompositeOperation='screen';g.globalAlpha*=.85;
  g.save();g.translate(-d,0);g.filter='none';const f1=g.fillStyle;fnTint(g,fn,'#ff2a55');g.restore();
  g.save();g.translate(d,d*.3);fnTint(g,fn,'#21e6ff');g.restore();g.restore()}
 function fnTint(g,fn,col){const st=S.style,c=st.color,gr=st.grad;st.color=col;st.grad=false;try{fn()}finally{st.color=c;st.grad=gr}}
 const VIS=[];let TXM=new DOMMatrix();
+const holdOf=st=>st.holdMode||(st.hold?'same':'off');
+function nextHead(L){const i=S.lines.indexOf(L);for(let j=i+1;j<S.lines.length;j++){const q=S.lines[j];if(q.g!=='title'&&!q.cont)return q}return null}
 function nextSame(L){const sd=lineSide(L),i=S.lines.indexOf(L);for(let j=i+1;j<S.lines.length;j++){const q=S.lines[j];if(q.g==='title'||q.cont)continue;if(lineSide(q)===sd)return q}return null}
 function drawLyrics(g,W,H,t,k,pass){const base=S.style;
  for(const L of S.lines){S.style=styleOf(L);try{drawLine(g,W,H,t,k,pass,L)}finally{S.style=base}}}
 function drawLine(g,W,H,t,k,pass,L){const st=S.style,lead=st.inDur*.45;
- const GR=groupOf(L),gE=Math.max(...GR.map(M=>M.e));{if(!L.text.trim()||t<L.s-3||(!st.hold&&t>gE+st.outDur+3))return;
+ const GR=groupOf(L),gE=Math.max(...GR.map(M=>M.e));{if(!L.text.trim()||t<L.s-3||(holdOf(st)==='off'&&t>gE+st.outDur+3))return;
   const lay=layout(g,L,W,H,k),tm=timing(L),fs=lay.fs,units=[];g.font=fontStr(fs);
   if(st.unit==='line')units.push({items:lay.words.map(w=>({w})),start:L.s-lead,px:lay.cx,py:lay.cy,x0:lay.x0,x1:lay.x1,y0:lay.y0,y1:lay.y1,rtl:true});
   else if(st.unit==='word')lay.words.forEach((w,i)=>units.push({items:[{w}],start:st.reveal==='sung'?tm.ws[i]-lead:L.s-lead+i*st.stagger,px:w.x+w.w/2,py:w.y-fs*.33,x0:w.x,x1:w.x+w.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl}));
   else{let u=0;lay.words.forEach((w,i)=>{const n=w.gl.length,sd=tm.we[i]-tm.ws[i];w.gl.forEach((q,j)=>{
    units.push({items:[{w,j}],start:st.reveal==='sung'?tm.ws[i]+Math.min(sd*.8,n*.06)*(j/n)-lead:L.s-lead+u*st.stagger*.5,px:q.x+q.w/2,py:w.y-fs*.33,x0:q.x,x1:q.x+q.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl});u++})})}
-  const inN=L.a||st.inA,nU=units.length,nx=st.hold&&L.g!=='title'?nextSame(GR[GR.length-1]):null,dE=nx?Math.max(gE,nx.s-.05):gE;let shown=false;
+  const inN=L.a||st.inA,nU=units.length,HM=holdOf(st),nx=L.g==='title'||HM==='off'?null:HM==='next'?nextHead(GR[GR.length-1]):nextSame(GR[GR.length-1]),lead2=HM==='next'?(S.motion.cam==='follow'&&lineSide(nx||L)!==lineSide(L)?S.motion.ftr*.6:.05)+(st.holdEarly||0):.05,dE=nx?Math.max(gE,nx.s-lead2):gE;let shown=false;
   units.forEach((U,ui)=>{const pin=(t-U.start)/st.inDur;if(pin<=0)return;
    const os=dE+(st.unit==='letter'?ui*st.stagger*.15:ui*st.stagger*.35),po=(t-os)/st.outDur;if(po>=1)return;
    const a=aIn(inN,clamp(pin,0,1),ui+L.id*31,fs,t),b=aOut(st.outA,clamp(po,0,1),ui+L.id*17,fs);
@@ -968,7 +984,7 @@ $$('[data-k]').forEach(el=>{const k=el.dataset.k;
  el.addEventListener('change',()=>pushUndo())});
 function onSet(k){if(k==='style.font'||k==='style.weight')loadFont();if(k==='dur'){S.dur=clamp(S.dur,3,900);gridBeats();fitTl();updAudUI()}if(k==='bpm'){gridBeats();updAudUI()}dirty=true}
 $$('[data-ck]').forEach(box=>{const k=box.dataset.ck,src=VOC[box.dataset.src];for(const v in src)box.append(h('button',{textContent:src[v],on:{click:()=>{setK(k,v);syncUI();pushUndo();dirty=true;if(k==='style.inA'&&!P.playing)previewLine()}}},));box._vals=Object.keys(src)});
-function syncUI(){$$('[data-k]').forEach(el=>{const v=getK(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v;const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el)});
+function syncUI(){[S.style,...Object.values(S.styles||{})].forEach(q=>{if(!q.holdMode)q.holdMode=q.hold?'same':'off';if(q.emphAmt==null)q.emphAmt=1;if(q.emphSoft==null)q.emphSoft=0;if(q.holdEarly==null)q.holdEarly=0});$$('[data-k]').forEach(el=>{const v=getK(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v;const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el)});
  $$('[data-ck]').forEach(box=>{const v=getK(box.dataset.ck);[...box.children].forEach((b,i)=>b.classList.toggle('on',box._vals[i]===v))});
  $$('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===styleT().unit));$$('.edSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===ED));
  $$('#fonts button,#fontsP button').forEach(b=>b.classList.toggle('on',b.dataset.f===styleT().font));
@@ -1239,7 +1255,7 @@ async function exportFile(){toast('אורז את הפרויקט…');const o=JSO
 
 const imgFrom=src=>new Promise((res,rej)=>{const im=new Image(),url=src instanceof Blob?URL.createObjectURL(src):src;im.onload=()=>{const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);if(url!==src)URL.revokeObjectURL(url);res(c)};im.onerror=rej;im.src=url});
 $('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadProject(JSON.parse(await f.text()));closeModal();toast('הפרויקט נפתח ונשמר ברשימת הפרויקטים');saveLib(false)}catch(err){console.warn(err);toast('הקובץ לא נראה כמו פרויקט של קליפון')}};
-async function loadProject(o,rec){pause();LOADING=true;try{
+async function loadProject(o,rec){pause();LOADING=true;[o.style,...Object.values(o.styles||{})].forEach(q=>{if(q&&!q.holdMode)q.holdMode=q.hold?'same':'off'});try{
  const layers=[],idm={};for(const p of o.layers||[]){const cv=await imgFrom(p.src),orig=p.orig?await imgFrom(p.orig):cv;const id=nid();idm[p.id]=id;const l=Object.assign(newLayer(cv,p.name,p.kind),p,{id,cv,orig,ver:1,demo:false});delete l.src;l.thumb=thumb(cv);layers.push(l)}
  S.layers=layers;selLayer=null;S.aspect=o.aspect||'9:16';S.bpm=o.bpm||96;Object.assign(S.style,o.style||{});for(const k of ['chorus','title'])S.styles[k]=Object.assign({},S.styles[k],o.styles&&o.styles[k]||{});Object.assign(S.motion,o.motion||{});Object.assign(S.mot,{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx||{});Object.assign(S.exp,o.exp||{});
  S.lines=(o.lines||[]).map(L=>Object.assign({wt:null,a:''},L,{id:nid(),who:L.who!=null?idm[L.who]||null:null}));
