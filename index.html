@@ -34,7 +34,7 @@ input[type=text],input[type=number],select,textarea{background:var(--panel2);bor
 textarea{resize:vertical;line-height:1.6}
 input[type=range]{width:100%;accent-color:var(--acc);direction:ltr}
 input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--panel2)}
-.app{display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 140px;height:100vh;height:100dvh}
+.app{display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 196px;height:100vh;height:100dvh}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px;margin-inline-end:auto;white-space:nowrap}
 .brand b{font-size:19px;font-weight:800}.brand span{color:var(--mute);font-size:13px}
@@ -98,10 +98,17 @@ h3{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 #play{width:48px;height:42px;border-radius:99px;font-size:18px}
 #tapBtn{display:none}
 body.syncing #tapBtn{display:inline-block}
-.tl{grid-row:3;grid-column:2;background:var(--panel);border-top:1px solid var(--line);position:relative;direction:ltr}
-.tl canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tl{grid-row:3;grid-column:2;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tlbar{display:flex;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line);overflow-x:auto;direction:rtl;flex:none}
+.tlbar button{min-height:32px;padding:3px 9px;font-size:13px;white-space:nowrap;flex:none}
+.tlbar .sep{width:1px;height:22px;background:var(--line);flex:none}
+.tlbar label{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;flex:none}
+.tlbar .info{font-size:13px;color:var(--gold);white-space:nowrap;flex:none}
+.tlc{position:relative;flex:1;min-height:0;direction:ltr}
+.tlc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.keys td{padding:3px 8px;border-bottom:1px solid var(--line);font-size:14px}.keys td:first-child{white-space:nowrap;color:var(--gold)}
 .drop{position:fixed;inset:0;z-index:50;background:rgba(15,14,17,.82);border:3px dashed var(--acc);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;pointer-events:none}.drop[hidden]{display:none}
-.toast{position:fixed;bottom:160px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:250px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal[hidden]{display:none}
@@ -116,7 +123,7 @@ body.syncing #tapBtn{display:inline-block}
 details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 @media (max-width:900px){
  body{overflow:auto}
- .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh 120px auto;height:auto}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh 200px auto;height:auto}
  .top{flex-wrap:wrap;padding:8px 10px;gap:6px}
  .brand span{display:none}
  .mon{grid-row:2}.tl{grid-row:3;grid-column:1}
@@ -347,7 +354,27 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
    <button id="adjLate" title="קיצור: מקש נקודה">מאוחר יותר</button>
   </div>
  </section>
- <footer class="tl" id="tlbox"><canvas id="tl"></canvas></footer>
+ <footer class="tl" id="tlbox">
+  <div class="tlbar">
+   <button id="tSelAll" title="קנטרול A">בחירת הכול</button>
+   <button id="tToPh" title="מזיז את השורות שנבחרו (או את כולן) כך שהראשונה מתחילה בסמן">התחלה מהסמן</button>
+   <span class="sep"></span>
+   <button id="tSplit" title="מקש C, בעברית ב">חיתוך בסמן</button>
+   <button id="tMerge" title="מקש M, בעברית צ">איחוד</button>
+   <button id="tDup" title="קנטרול D">שכפול</button>
+   <button id="tNew" title="מקש N, בעברית מ">שורה חדשה</button>
+   <button id="tDel" title="מקש Delete">מחיקה</button>
+   <span class="sep"></span>
+   <button id="tUndo" title="קנטרול Z">↶ ביטול</button>
+   <button id="tRedo" title="קנטרול Y">↷ חזרה</button>
+   <span class="sep"></span>
+   <label><input type="checkbox" id="tSnap" checked style="width:18px;height:18px">הצמדה</label>
+   <button id="tZo" title="הקטנת זום">−</button><button id="tZi" title="הגדלת זום">+</button>
+   <button id="tHelp" title="קיצורי מקלדת">קיצורים</button>
+   <span class="info" id="tSelInfo"></span>
+  </div>
+  <div class="tlc" id="tlc"><canvas id="tl"></canvas></div>
+ </footer>
 </div>
 
 <div class="drop" id="drop" hidden>שחררו כאן שיר, תמונה או פרויקט</div>
@@ -687,8 +714,8 @@ new ResizeObserver(()=>fitStage()).observe($('#stagebox'));
 
 /* ---------- timeline ---------- */
 const tl=$('#tl'),tg=tl.getContext('2d'),TL={pps:40,scroll:0,drag:null};
-function sizeTl(){const r=$('#tlbox').getBoundingClientRect(),d=devicePixelRatio||1;tl.width=Math.max(1,r.width*d);tl.height=Math.max(1,r.height*d);dirty=true}
-new ResizeObserver(sizeTl).observe($('#tlbox'));
+function sizeTl(){const r=$('#tlc').getBoundingClientRect(),d=devicePixelRatio||1;tl.width=Math.max(1,r.width*d);tl.height=Math.max(1,r.height*d);dirty=true}
+new ResizeObserver(sizeTl).observe($('#tlc'));
 function fitTl(){const w=tl.width/(devicePixelRatio||1);TL.pps=Math.max(4,(w-24)/Math.max(1,S.dur));TL.scroll=0;dirty=true}
 const tx=t=>t*TL.pps-TL.scroll+12;
 function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=getComputedStyle(document.body);
@@ -701,26 +728,79 @@ function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=ge
  tg.fillStyle='rgba(255,207,92,.7)';for(const b of AU.beats){const x=tx(b);if(x>=0&&x<=W)tg.fillRect(x,64,1,5)}
  const y1=74,y2=H-8;
  S.lines.forEach((L,i)=>{const a=tx(L.s),b=tx(L.e);if(b<0||a>W)return;const on=L===selLine,act=t>=L.s&&t<=L.e;
-  tg.fillStyle=on?'rgba(255,90,78,.85)':act?'rgba(255,90,78,.5)':'rgba(255,90,78,.28)';rr(tg,a,y1,Math.max(3,b-a),y2-y1,6);tg.fill();
+  const sel=SEL.has(L);tg.fillStyle=sel?'rgba(255,90,78,.92)':act?'rgba(255,90,78,.5)':'rgba(255,90,78,.28)';rr(tg,a,y1,Math.max(3,b-a),y2-y1,6);tg.fill();
+  if(sel||on){tg.strokeStyle=sel?'#fff':'rgba(255,255,255,.5)';tg.lineWidth=sel?1.6:1;rr(tg,a+.5,y1+.5,Math.max(3,b-a)-1,y2-y1-1,6);tg.stroke();tg.fillStyle='#fff';tg.fillRect(a+1,y1+8,2,y2-y1-16);tg.fillRect(b-3,y1+8,2,y2-y1-16)}
   if(L.wt){tg.fillStyle='rgba(255,255,255,.55)';L.wt.forEach(v=>{if(Number.isFinite(v)){const x=tx(v);tg.fillRect(x,y1+4,1,y2-y1-8)}})}
-  tg.save();tg.beginPath();tg.rect(a+4,y1,Math.max(0,b-a-8),y2-y1);tg.clip();tg.fillStyle=on?'#fff':ink;tg.font='13px Heebo,sans-serif';tg.textBaseline='middle';tg.direction='rtl';tg.textAlign='right';tg.fillText(L.text,b-6,(y1+y2)/2);tg.restore()});
+  tg.save();tg.beginPath();tg.rect(a+4,y1,Math.max(0,b-a-8),y2-y1);tg.clip();tg.fillStyle=sel||on?'#fff':ink;tg.font='13px Heebo,sans-serif';tg.textBaseline='middle';tg.direction='rtl';tg.textAlign='right';tg.fillText(L.text,b-6,(y1+y2)/2);tg.restore()});
  {const cm=S.motion.cam,K=cm==='follow'?followKeys():cm==='keys'?S.camKeys:[];tg.fillStyle='#ffcf5c';for(const q of K){const x=tx(q.t);if(x<-6||x>W+6)continue;tg.beginPath();tg.moveTo(x,10);tg.lineTo(x+4,15);tg.lineTo(x,20);tg.lineTo(x-4,15);tg.fill()}}
+ if(TL.drag&&TL.drag.mode==='box'&&TL.drag.moved){const a=Math.min(TL.drag.x0,TL.drag.x1),b=Math.max(TL.drag.x0,TL.drag.x1);tg.fillStyle='rgba(255,207,92,.15)';tg.fillRect(a,y1-4,b-a,y2-y1+8);tg.strokeStyle='#ffcf5c';tg.lineWidth=1;tg.strokeRect(a+.5,y1-3.5,b-a,y2-y1+7)}
  const px=tx(t);tg.fillStyle='#ff5a4e';tg.fillRect(px-1,0,2,H);tg.beginPath();tg.moveTo(px-6,0);tg.lineTo(px+6,0);tg.lineTo(px,8);tg.fill()}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function rescaleWT(L,os,oe){if(!L.wt)return;const d=Math.max(.01,oe-os);L.wt=L.wt.map(v=>Number.isFinite(v)?L.s+(v-os)/d*(L.e-L.s):v)}
-tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,t=(x-12+TL.scroll)/TL.pps;tl.setPointerCapture(e.pointerId);
- if(y>=70){for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(x>=a-7&&x<=b+7){selLine=L;markLine();
-  TL.drag={L,mode:Math.abs(x-a)<8?'s':Math.abs(x-b)<8?'e':'m',x0:x,s0:L.s,e0:L.e,wt0:L.wt?L.wt.slice():null};dirty=true;return}}}
- TL.drag={mode:'seek'};seek(t)});
-tl.addEventListener('pointermove',e=>{const D=TL.drag;const r=tl.getBoundingClientRect(),x=e.clientX-r.left;
- if(!D){let c='default';if(e.clientY-r.top>=70)for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(Math.abs(x-a)<8||Math.abs(x-b)<8){c='ew-resize';break}if(x>a&&x<b){c='grab';break}}tl.style.cursor=c;return}
- if(D.mode==='seek'){seek((x-12+TL.scroll)/TL.pps);return}
- const dt=(x-D.x0)/TL.pps,L=D.L;
- if(D.mode==='m'){const d=clamp(dt,-D.s0,S.dur-D.e0);L.s=D.s0+d;L.e=D.e0+d;if(D.wt0)L.wt=D.wt0.map(v=>Number.isFinite(v)?v+d:v)}
- else if(D.mode==='s'){L.wt=D.wt0?D.wt0.slice():null;L.s=clamp(D.s0+dt,0,L.e-.2);rescaleWT(L,D.s0,D.e0)}
- else{L.wt=D.wt0?D.wt0.slice():null;L.e=clamp(D.e0+dt,L.s+.2,S.dur);rescaleWT(L,D.s0,D.e0)}
+const SEL=new Set();let CLIP=[];
+function selInfo(){$('#tSelInfo').textContent=SEL.size?(SEL.size===1?'שורה אחת נבחרה':`${SEL.size} שורות נבחרו`):'';markLine();dirty=true}
+function snapT(t,ex){if(!$('#tSnap').checked)return t;const th=8/TL.pps;let best=t,bd=th;const c=[0,P.t];for(const L of S.lines){if(ex&&ex.has(L))continue;c.push(L.s,L.e)}
+ for(const v of c){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}if(best===t){const i=beatIdx(t);for(const j of [i,i+1]){const v=AU.beats[j];if(v!=null){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}}}return best}
+const tlT=x=>(x-12+TL.scroll)/TL.pps;
+tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,add=e.shiftKey||e.ctrlKey||e.metaKey;tl.setPointerCapture(e.pointerId);
+ if(y>=70){for(const L of [...S.lines].reverse()){const a=tx(L.s),b=tx(L.e);if(x>=a-6&&x<=b+6){
+   const wide=b-a>22,mode=Math.abs(x-a)<7&&wide?'s':Math.abs(x-b)<7&&wide?'e':'m';
+   if(add){if(SEL.has(L)&&mode==='m'){SEL.delete(L);selInfo();TL.drag=null;return}SEL.add(L)}else if(!SEL.has(L)){SEL.clear();SEL.add(L)}
+   selLine=L;selInfo();const grp=mode==='m'?[...SEL]:[L];
+   TL.drag={mode,L,x0:x,orig:grp.map(q=>({q,s:q.s,e:q.e,wt:q.wt?q.wt.slice():null})),moved:false};return}}
+  TL.drag={mode:'box',x0:x,x1:x,add,moved:false,t:tlT(x)};return}
+ TL.drag={mode:'seek'};seek(tlT(x))});
+tl.addEventListener('pointermove',e=>{const D=TL.drag,r=tl.getBoundingClientRect(),x=e.clientX-r.left;
+ if(!D){let c='default';if(e.clientY-r.top>=70){c='crosshair';for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}tl.style.cursor=c;return}
+ if(D.mode==='seek'){seek(tlT(x));return}
+ if(D.mode==='box'){D.x1=x;D.moved=Math.abs(D.x1-D.x0)>3;if(D.moved){const t0=tlT(Math.min(D.x0,D.x1)),t1=tlT(Math.max(D.x0,D.x1));if(!D.add)SEL.clear();for(const L of S.lines)if(L.e>t0&&L.s<t1)SEL.add(L);selInfo()}dirty=true;return}
+ if(Math.abs(x-D.x0)>2)D.moved=true;if(!D.moved)return;
+ let dt=(x-D.x0)/TL.pps;const L=D.L,o=D.orig.find(q=>q.q===L);
+ if(D.mode==='m'){const ex=new Set(D.orig.map(q=>q.q)),ns=snapT(o.s+dt,ex);if(ns!==o.s+dt)dt=ns-o.s;else{const ne=snapT(o.e+dt,ex);dt=ne-o.e}
+  const mn=Math.min(...D.orig.map(q=>q.s)),mx=Math.max(...D.orig.map(q=>q.e));dt=clamp(dt,-mn,S.dur-mx);
+  for(const q of D.orig){q.q.s=q.s+dt;q.q.e=q.e+dt;if(q.wt)q.q.wt=q.wt.map(v=>Number.isFinite(v)?v+dt:v)}}
+ else if(D.mode==='s'){L.wt=o.wt?o.wt.slice():null;L.s=clamp(snapT(o.s+dt,new Set([L])),0,L.e-.2);rescaleWT(L,o.s,o.e)}
+ else{L.wt=o.wt?o.wt.slice():null;L.e=clamp(snapT(o.e+dt,new Set([L])),L.s+.2,S.dur);rescaleWT(L,o.s,o.e)}
  dirty=true});
-tl.addEventListener('pointerup',()=>{if(TL.drag&&TL.drag.L){pushUndo();renderLines()}TL.drag=null});
+tl.addEventListener('pointerup',()=>{const D=TL.drag;TL.drag=null;if(!D)return;
+ if(D.mode==='box'&&!D.moved){if(!D.add){SEL.clear();selInfo()}seek(D.t)}
+ else if((D.mode==='m'||D.mode==='s'||D.mode==='e')&&D.moved)after();
+ dirty=true});
+tl.addEventListener('dblclick',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<70)return;
+ const L=S.lines.find(L=>x>=tx(L.s)&&x<=tx(L.e));if(L){focusLine(L);return}seek(tlT(x));opNew()});
+/* ---------- edit operations ---------- */
+function sortLines(){S.lines.sort((a,b)=>a.s-b.s)}
+function after(msg){sortLines();renderLines();syncLyrText();pushUndo();selInfo();dirty=true;if(msg)toast(msg)}
+function selOrCur(){if(SEL.size)return[...SEL].sort((a,b)=>a.s-b.s);const L=curLine();return L?[L]:[]}
+function moveGroup(g,dt){const mn=Math.min(...g.map(L=>L.s)),mx=Math.max(...g.map(L=>L.e));dt=clamp(dt,-mn,S.dur-mx);for(const L of g){L.s+=dt;L.e+=dt;if(L.wt)L.wt=L.wt.map(v=>Number.isFinite(v)?v+dt:v)}return dt}
+const cloneL=L=>({id:nid(),text:L.text,s:L.s,e:L.e,wt:L.wt?L.wt.slice():null,a:L.a||'',who:L.who||null});
+function opSelAll(){SEL.clear();S.lines.forEach(L=>SEL.add(L));selInfo()}
+function opDelete(){const g=selOrCur();if(!g.length)return;S.lines=S.lines.filter(L=>!g.includes(L));SEL.clear();if(g.includes(selLine))selLine=null;after(g.length===1?'השורה נמחקה':`נמחקו ${g.length} שורות`)}
+function opSplit(){const t=now(),g=(SEL.size?[...SEL]:S.lines).filter(L=>L.s+.05<t&&t<L.e-.05);if(!g.length)return toast('הסמן לא נמצא בתוך שורה. מזיזים אותו לנקודת החיתוך');let n=0;
+ for(const L of g){const w=wordsOf(L);if(w.length<2)continue;const tm=timing(L);const k=clamp(tm.ws.filter(v=>v<t).length,1,w.length-1);
+  const B={id:nid(),text:w.slice(k).join(' '),s:t,e:L.e,wt:L.wt?L.wt.slice(k):null,a:L.a||'',who:L.who||null};
+  L.text=w.slice(0,k).join(' ');L.e=t;if(L.wt)L.wt=L.wt.slice(0,k);S.lines.splice(S.lines.indexOf(L)+1,0,B);SEL.add(B);n++}
+ if(!n)return toast('אי אפשר לחתוך שורה של מילה אחת');after('השורה נחתכה בסמן')}
+function opMerge(){let g=selOrCur();if(g.length===1){const i=S.lines.indexOf(g[0]);if(S.lines[i+1])g=[g[0],S.lines[i+1]];else return toast('אין שורה אחריה לאחד איתה')}if(g.length<2)return;
+ const A=g[0],all=g.every(L=>L.wt&&L.wt.length===wordsOf(L).length);A.text=g.map(L=>L.text.trim()).join(' ');A.s=Math.min(...g.map(L=>L.s));A.e=Math.max(...g.map(L=>L.e));A.wt=all?g.flatMap(L=>L.wt):null;
+ S.lines=S.lines.filter(L=>L===A||!g.includes(L));SEL.clear();SEL.add(A);selLine=A;after(`אוחדו ${g.length} שורות`)}
+function opCopy(){const g=selOrCur();if(!g.length)return;CLIP=g.map(cloneL);toast(g.length===1?'השורה הועתקה':`הועתקו ${g.length} שורות`)}
+function opCut(){const g=selOrCur();if(!g.length)return;CLIP=g.map(cloneL);S.lines=S.lines.filter(L=>!g.includes(L));SEL.clear();after('נגזר. מדביקים עם קנטרול V')}
+function paste(at){if(!CLIP.length)return toast('אין מה להדביק');const mn=Math.min(...CLIP.map(L=>L.s)),nw=CLIP.map(cloneL);moveGroup(nw,0);for(const L of nw){const d=at-mn;L.s+=d;L.e+=d;if(L.wt)L.wt=L.wt.map(v=>Number.isFinite(v)?v+d:v)}
+ const mx=Math.max(...nw.map(L=>L.e));if(mx>S.dur)moveGroup(nw,S.dur-mx);S.lines.push(...nw);SEL.clear();nw.forEach(L=>SEL.add(L));after('הודבק בסמן')}
+function opPaste(){paste(now())}
+function opDup(){const g=selOrCur();if(!g.length)return;CLIP=g.map(cloneL);paste(Math.max(...g.map(L=>L.e))+.1)}
+function opNew(){const t=now(),L={id:nid(),text:'שורה חדשה',s:clamp(t,0,S.dur-.5),e:Math.min(S.dur,t+2.5),wt:null,a:'',who:null};S.lines.push(L);SEL.clear();SEL.add(L);selLine=L;after();focusLine(L)}
+function opToPh(){const g=SEL.size?[...SEL]:S.lines.slice();if(!g.length)return;const want=now()-Math.min(...g.map(L=>L.s)),dt=moveGroup(g,want);after(Math.abs(dt-want)>.05?'השורות הוזזו עד סוף השיר. אין מקום להזיז אותן רחוק יותר':SEL.size?'השורות שנבחרו הוזזו לסמן':'כל השורות הוזזו כך שהן מתחילות בסמן')}
+function opNudge(d){const g=selOrCur();if(!g.length)return;moveGroup(g,d);after()}
+function focusLine(L){selLine=L;if(!SEL.has(L)){SEL.clear();SEL.add(L)}$$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='lyrics'));tab='lyrics';$$('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p==='lyrics'));
+ const row=$$('.ln').find(n=>n._L===L);if(row){row.scrollIntoView({block:'center'});const i=row.querySelector('.t input');if(i){i.focus();i.select()}}selInfo()}
+$('#tSelAll').onclick=opSelAll;$('#tToPh').onclick=opToPh;$('#tSplit').onclick=opSplit;$('#tMerge').onclick=opMerge;$('#tDup').onclick=opDup;$('#tNew').onclick=opNew;$('#tDel').onclick=opDelete;
+$('#tZi').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp(TL.pps*1.4,3,400);TL.scroll=Math.max(0,t*TL.pps-w/2);dirty=true};
+$('#tZo').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp(TL.pps/1.4,3,400);TL.scroll=Math.max(0,t*TL.pps-w/2);dirty=true};
+$('#tHelp').onclick=()=>{const rows=[['לחיצה על קובייה','בחירה'],['שיפט או קנטרול ולחיצה','הוספה לבחירה'],['גרירה על שטח ריק','בחירה של כמה שורות'],['גרירת קובייה','הזזה של כל השורות שנבחרו'],['גרירת הקצה של קובייה','שינוי התחלה או סוף'],['לחיצה כפולה על קובייה','עריכת הטקסט'],['לחיצה כפולה על שטח ריק','שורה חדשה'],['קנטרול Z / קנטרול Y','ביטול / חזרה'],['קנטרול A','בחירת הכול'],['קנטרול C / X / V','העתקה / גזירה / הדבקה בסמן'],['קנטרול D','שכפול'],['מקש Delete','מחיקה'],['מקש C (ב)','חיתוך בסמן'],['מקש M (צ)','איחוד עם השורה הבאה'],['מקש N (מ)','שורה חדשה בסמן'],['חיצים ימינה ושמאלה','הזזה בעשירית שנייה, עם שיפט בשנייה שלמה'],['מקש S (ד) / E (ק)','התחלה כאן / סוף כאן'],['רווח','ניגון ועצירה'],['אסקייפ','ביטול הבחירה']];
+ modal('קיצורי עריכה',[h('table',{className:'keys'},h('tbody',null,...rows.map(([k,v])=>h('tr',null,h('td',null,k),h('td',null,v)))))],[['סגירה',closeModal,true]])};
+$('#tUndo').onclick=undo;$('#tRedo').onclick=redo;
 tl.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){const r=tl.getBoundingClientRect(),x=e.clientX-r.left,t=(x-12+TL.scroll)/TL.pps;TL.pps=clamp(TL.pps*(e.deltaY<0?1.15:1/1.15),3,400);TL.scroll=Math.max(0,t*TL.pps-x+12)}else TL.scroll=Math.max(0,TL.scroll+e.deltaY+e.deltaX);dirty=true},{passive:false});
 
 /* ---------- media: layers ---------- */
@@ -856,15 +936,15 @@ let imgMode='bg';$('#bBG').onclick=()=>{imgMode='bg';$('#fImg').click()};$('#bCH
 $('#fImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(imgMode==='ai')return aiSplit(f);
  try{const c=await fileToCanvas(f);addLayer(newLayer(c,f.name.replace(/\.[^.]+$/,''),imgMode));if(imgMode==='char')toast('אם לדמות יש רקע אחיד, לוחצים על "הסרת רקע אחיד"')}catch(err){toast('לא הצלחתי לפתוח את התמונה')}};
 /* lyrics UI */
-function markLine(){$$('.ln').forEach(n=>n.classList.toggle('on',n._L===selLine))}
+function markLine(){$$('#lineList .ln').forEach(n=>n.classList.toggle('on',SEL.has(n._L)||n._L===selLine))}
 function renderLines(){const box=$('#lineList'),opts=[['','כניסה לפי הסגנון'],...Object.entries(IN)];
  box.replaceChildren(...S.lines.map((L,i)=>{const sel=h('select',{'aria-label':'כניסה לשורה',on:{change:e=>{L.a=e.target.value;pushUndo();dirty=true}}},...opts.map(([v,t])=>h('option',{value:v,textContent:t})));sel.value=L.a||'';
   const ts=h('input',{type:'text',value:fmt(L.s),'aria-label':'התחלה',on:{change:e=>{const v=parseT(e.target.value);if(Number.isFinite(v)){const os=L.s,oe=L.e;L.s=clamp(v,0,L.e-.1);rescaleWT(L,os,oe)}e.target.value=fmt(L.s);pushUndo();dirty=true}}});
   const te=h('input',{type:'text',value:fmt(L.e),'aria-label':'סוף',on:{change:e=>{const v=parseT(e.target.value);if(Number.isFinite(v)){const os=L.s,oe=L.e;L.e=clamp(v,L.s+.1,S.dur);rescaleWT(L,os,oe)}e.target.value=fmt(L.e);pushUndo();dirty=true}}});
   const chars=S.layers.filter(l=>l.kind==='char');let who=null;
   if(chars.length){who=h('select',{'aria-label':'מי שר',title:'מי שר או מנגן בשורה הזו',on:{change:e=>{L.who=+e.target.value||null;pushUndo();dirty=true}}},h('option',{value:'',textContent:'בלי הגדלה'}),...chars.map(c=>h('option',{value:String(c.id),textContent:'מגדיל: '+c.name})));who.value=L.who?String(L.who):''}
-  const n=h('div',{className:'ln'+(L===selLine?' on':'')},
-   h('div',{className:'t'},h('button',{textContent:'▶',title:'ניגון השורה',on:{click:()=>{selLine=L;markLine();seek(Math.max(0,L.s-.6));play()}}}),
+  const n=h('div',{className:'ln'+(L===selLine||SEL.has(L)?' on':'')},
+   h('div',{className:'t'},h('button',{textContent:'▶',title:'ניגון השורה',on:{click:()=>{selLine=L;SEL.clear();SEL.add(L);selInfo();seek(Math.max(0,L.s-.6));play()}}}),
     h('input',{type:'text',value:L.text,'aria-label':'טקסט השורה',on:{input:e=>{L.text=e.target.value;if(L.wt&&L.wt.length!==wordsOf(L).length)L.wt=null;dirty=true},change:()=>{pushUndo();syncLyrText()},focus:()=>{selLine=L;markLine();if(!P.playing)seek(L.s+Math.min(1.2,(L.e-L.s)/2))}}})),
    h('div',{className:'m'},h('span',null,String(i+1)),ts,h('span',null,'עד'),te,sel,who,h('button',{textContent:'×',title:'מחיקה',on:{click:()=>{S.lines=S.lines.filter(x=>x!==L);renderLines();syncLyrText();pushUndo();dirty=true}}})));
   n._L=L;return n}))}
@@ -908,7 +988,7 @@ $('#bPrevLine').onclick=()=>previewLine();
 function previewLine(){const t=now();let L=S.lines.find(L=>t>=L.s-.2&&t<=L.e)||selLine||S.lines[0];if(!L)return;seek(Math.max(0,L.s-.5));play()}
 /* listen & adjust */
 const ADJ={loop:false};
-function curLine(){const t=now();return S.lines.find(L=>t>=L.s-.25&&t<=L.e+.1)||S.lines.find(L=>L.s>t&&L.s-t<3)||selLine||S.lines.find(L=>L.s>t)||S.lines[S.lines.length-1]}
+function curLine(){const t=now();if(SEL.size===1)return[...SEL][0];return S.lines.find(L=>t>=L.s-.25&&t<=L.e+.1)||S.lines.find(L=>L.s>t&&L.s-t<3)||selLine||S.lines.find(L=>L.s>t)||S.lines[S.lines.length-1]}
 function shiftLine(L,d){if(!L)return;const os=L.s,oe=L.e;L.s=clamp(L.s+d,0,S.dur-.2);L.e=clamp(L.e+d,L.s+.2,S.dur);if(L.wt)L.wt=L.wt.map(v=>Number.isFinite(v)?v+(L.s-os):v);dirty=true}
 function adjDone(L,msg){selLine=L;renderLines();pushUndo();dirty=true;if(msg)toast(msg)}
 $('#adjStart').onclick=()=>{const L=curLine();if(!L)return;const t=now(),os=L.s,oe=L.e;L.s=clamp(t,0,L.e-.2);rescaleWT(L,os,oe);adjDone(L,'תחילת השורה: '+fmt(L.s))};
@@ -925,14 +1005,21 @@ function updAdj(t){const L=S.lines.find(L=>t>=L.s-.25&&t<=L.e+.1)||selLine;if(L!
 
 /* transport & keys */
 $('#play').onclick=()=>P.playing?pause():play();$('#toStart').onclick=()=>seek(0);$('#fitTl').onclick=fitTl;
-document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'&&e.target.type!=='range'&&e.target.type!=='checkbox'||tag==='textarea'||tag==='select';
- if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
- if((e.ctrlKey||e.metaKey)&&!typing&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
+document.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'&&e.target.type!=='range'&&e.target.type!=='checkbox'||tag==='textarea'||tag==='select',mod=e.ctrlKey||e.metaKey;
+ if(mod&&!typing&&!e.altKey){const k=e.code;
+  if(k==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}if(k==='KeyY'){e.preventDefault();redo();return}
+  if(k==='KeyA'){e.preventDefault();opSelAll();return}if(k==='KeyC'){e.preventDefault();opCopy();return}if(k==='KeyX'){e.preventDefault();opCut();return}
+  if(k==='KeyV'){e.preventDefault();opPaste();return}if(k==='KeyD'){e.preventDefault();opDup();return}if(k==='KeyS'){e.preventDefault();$('#saveProj').click();return}return}
  if(SY.on){if(e.code==='Space'){e.preventDefault();if(!e.repeat)tap();return}if(e.key==='Enter'){e.preventDefault();markEnd();return}if(e.key==='Escape'){stopSync();return}}
  if(typing)return;if(e.code==='Space'){e.preventDefault();P.playing?pause():play();return}
- if(e.ctrlKey||e.metaKey||e.altKey)return;
- if(e.code==='KeyS'){e.preventDefault();$('#adjStart').click()}else if(e.code==='KeyE'){e.preventDefault();$('#adjEnd').click()}
- else if(e.code==='Comma'){e.preventDefault();$('#adjEarly').click()}else if(e.code==='Period'){e.preventDefault();$('#adjLate').click()}});
+ if(mod||e.altKey)return;
+ switch(e.code){
+  case 'Delete':case 'Backspace':e.preventDefault();opDelete();break;
+  case 'KeyC':e.preventDefault();opSplit();break;case 'KeyM':e.preventDefault();opMerge();break;case 'KeyN':e.preventDefault();opNew();break;
+  case 'ArrowLeft':e.preventDefault();opNudge(e.shiftKey?-1:-.1);break;case 'ArrowRight':e.preventDefault();opNudge(e.shiftKey?1:.1);break;
+  case 'Escape':SEL.clear();selInfo();break;
+  case 'KeyS':e.preventDefault();$('#adjStart').click();break;case 'KeyE':e.preventDefault();$('#adjEnd').click();break;
+  case 'Comma':e.preventDefault();$('#adjEarly').click();break;case 'Period':e.preventDefault();$('#adjLate').click();break}});
 /* stage drag */
 let sd=null;const stage=$('#stage');
 stage.addEventListener('pointerdown',e=>{if(SY.on){tap();return}const r=cv.getBoundingClientRect();sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:tab==='text'?'text':(selLayer&&tab==='layers'?'layer':null),moved:false};
@@ -969,10 +1056,10 @@ const lprops=l=>({id:l.id,name:l.name,kind:l.kind,fit:l.fit,x:l.x,y:l.y,scale:l.
 const snap=()=>JSON.stringify({aspect:S.aspect,dur:S.dur,bpm:S.bpm,style:S.style,motion:S.motion,mot:S.mot,camKeys:S.camKeys,fx:S.fx,exp:S.exp,lines:S.lines.map(L=>({id:L.id,text:L.text,s:L.s,e:L.e,wt:L.wt,a:L.a,who:L.who||null})),layers:S.layers.map(lprops)});
 const LM=new Map();
 function pushUndo(){S.layers.forEach(l=>LM.set(l.id,l));const s=snap();if(UN.st[UN.i]===s)return;UN.st=UN.st.slice(0,UN.i+1);UN.st.push(s);if(UN.st.length>100)UN.st.shift();UN.i=UN.st.length-1}
-function restore(s){const o=JSON.parse(s);S.aspect=o.aspect;S.dur=o.dur;S.bpm=o.bpm;Object.assign(S.style,o.style);Object.assign(S.motion,o.motion);Object.assign(S.mot,o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx);Object.assign(S.exp,o.exp);
+function restore(s){const o=JSON.parse(s);SEL.clear();selLine=null;S.aspect=o.aspect;S.dur=o.dur;S.bpm=o.bpm;Object.assign(S.style,o.style);Object.assign(S.motion,o.motion);Object.assign(S.mot,o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx);Object.assign(S.exp,o.exp);
  S.lines=o.lines.map(L=>Object.assign({},L));S.layers=o.layers.filter(p=>LM.has(p.id)).map(p=>Object.assign(LM.get(p.id),p));if(selLayer&&!S.layers.includes(selLayer))selLayer=null;
- setCanvasRes(previewShort());fitStage();gridBeats();syncUI();loadFont();renderLayers();renderLines();syncLyrText();renderKeys();dirty=true}
-function undo(){if(UN.i>0){UN.i--;restore(UN.st[UN.i])}}function redo(){if(UN.i<UN.st.length-1){UN.i++;restore(UN.st[UN.i])}}
+ setCanvasRes(previewShort());fitStage();gridBeats();syncUI();loadFont();renderLayers();renderLines();syncLyrText();renderKeys();selInfo();dirty=true}
+function undo(){if(UN.i>0){UN.i--;restore(UN.st[UN.i]);toast('בוטל')}else toast('אין עוד מה לבטל')}function redo(){if(UN.i<UN.st.length-1){UN.i++;restore(UN.st[UN.i]);toast('שוחזר')}}
 $('#undo').onclick=undo;$('#redo').onclick=redo;
 
 /* ---------- files: save / open / export ---------- */
