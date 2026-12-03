@@ -50,6 +50,7 @@ input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-rad
 .top .tb{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
 .top select{width:auto;min-width:104px}
 .side{grid-row:2/4;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.flash{animation:fl 1.6s}@keyframes fl{0%,60%{box-shadow:0 0 0 2px var(--acc);border-radius:8px}100%{box-shadow:none}}
 .tabs{display:flex;gap:2px;padding:8px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{border:0;background:none;padding:8px 7px;border-radius:8px;white-space:nowrap;color:var(--mute);font-weight:500;flex:1}
 .tabs button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
@@ -220,8 +221,8 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 
    <!-- LYRICS -->
    <section class="pane" data-p="lyrics">
-    <h3>שיר</h3>
-    <div class="row"><button id="bAudio" class="pri" style="flex:none">טעינת שיר</button><span id="audName" class="hint" style="margin:0">ללא שיר, הדגמה שקטה</span></div>
+    <div id="audBox" style="scroll-margin-top:12px;padding:2px 4px"><h3>שיר ורצועות שמע</h3>
+    <div class="row"><button id="bAudio" class="pri" style="flex:none">טעינת שיר</button><span id="audName" class="hint" style="margin:0">ללא שיר, הדגמה שקטה</span></div></div>
     <div id="trk1" hidden>
      <div class="row"><button id="m1" style="flex:none">השתקה</button><label class="ctl" style="flex:1;margin:0;grid-template-columns:52px minmax(0,1fr) 40px">עוצמה<input type="range" id="v1" min="0" max="1.5" step=".01" value="1"><output>1.00</output></label></div>
      <div class="row"><button id="bAudio2">הוספת רצועה נוספת להשוואה</button></div>
@@ -479,7 +480,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 <script>
 {
 'use strict';
-const APP_VER='2026.12.03.1640';
+const APP_VER='2026.12.03.1645';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fract=v=>v-Math.floor(v);
 const rnd=i=>fract(Math.sin(i*127.1+311.7)*43758.5453);
@@ -590,7 +591,7 @@ function promoteT2(){const T=AU.t2;if(!T)return;const d=-T.off;pause();
  AU.buf=T.buf;AU.bytes=T.bytes;AU.name=T.name;AU.blob=T.blob||null;AU.peaks=T.peaks;AU.env=T.env;AU.beats=analyze(T.buf).beats;AU.vol1=T.vol;AU.mute1=false;AU.t2=null;
  S.dur=Math.round(AU.buf.duration*10)/10;trkGains();updAudUI();fitTl();S.lines.forEach(L=>L._lk=null);pushUndo();dirty=true;
  toast(Math.abs(d)>.005?`המיקס החדש הוא עכשיו השיר הראשי. כל המילים, הלוגואים ונקודות המצלמה הוזזו ב־${d.toFixed(2)} שניות כדי להישאר מסונכרנים`:'המיקס החדש הוא עכשיו השיר הראשי, והכול נשאר במקום')}
-function updAudUI(){$('#trk1').hidden=!AU.buf;$('#trk2').hidden=!AU.t2;$('#bAudio').textContent=AU.buf?'החלפת השיר':'טעינת שיר';$('#m1').textContent=AU.mute1?'הפעלה':'השתקה';$('#m1').classList.toggle('on',!!AU.mute1);
+function updAudUI(){$('#songTop').textContent=AU.buf?'♪ השיר והרצועות':'♪ טעינת שיר';$('#trk1').hidden=!AU.buf;$('#trk2').hidden=!AU.t2;$('#bAudio').textContent=AU.buf?'החלפת השיר':'טעינת שיר';$('#m1').textContent=AU.mute1?'הפעלה':'השתקה';$('#m1').classList.toggle('on',!!AU.mute1);
  if(AU.t2){const T=AU.t2;$('#t2Name').textContent=T.name+' · '+fmt(T.buf.duration);$('#o2').value=(T.off>=0?'+':'')+T.off.toFixed(2);$('#v2').value=T.vol;$('#v2').nextElementSibling.textContent=T.vol.toFixed(2);$('#m2').textContent=T.mute?'הפעלה':'השתקה';$('#m2').classList.toggle('on',T.mute)}
 $('#audName').textContent=AU.buf?AU.name+' · '+fmt(AU.buf.duration):'ללא שיר, הדגמה שקטה';$('#noAud').style.display=AU.buf?'none':'';
  $('#beatInfo').textContent=AU.buf?`זוהו ${AU.beats.length} פעימות בשיר.`:`בלי שיר, הפעימות נוצרות לפי קצב של ${S.bpm} לדקה.`}
@@ -1230,7 +1231,7 @@ $('#al2').onclick=()=>{const o=autoAlign();if(o==null)return;AU.t2.off=o;updAudU
 let abT=null;$('#ab2').onclick=()=>{if(abT){clearInterval(abT);abT=null;AU.mute1=false;if(AU.t2)AU.t2.mute=false;trkGains();updAudUI();$('#ab2').textContent='שמיעה לסירוגין';return}
  if(!AU.t2)return;let one=true;const flip=()=>{AU.mute1=!one;AU.t2.mute=one;trkGains();updAudUI();toast(one?'שומעים את השיר הראשי':'שומעים את הרצועה הנוספת');one=!one};flip();abT=setInterval(flip,4000);$('#ab2').textContent='עצירת ההחלפה';if(!P.playing)play()};
 $('#pr2').onclick=()=>{if(abT)$('#ab2').click();promoteT2()};
-$('#rm2').onclick=()=>{if(abT)$('#ab2').click();pause();AU.t2=null;trkGains();updAudUI();dirty=true;toast('הרצועה הנוספת הוסרה')};$('#songTop').onclick=()=>$('#fAud').click();
+$('#rm2').onclick=()=>{if(abT)$('#ab2').click();pause();AU.t2=null;trkGains();updAudUI();dirty=true;toast('הרצועה הנוספת הוסרה')};$('#songTop').onclick=()=>{if(!AU.buf){$('#fAud').click();return}$('#tabs [data-tab=lyrics]').click();const b=$('#audBox');b.scrollIntoView({block:'start',behavior:'smooth'});b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')};
 async function loadAudioFile(f){try{toast('טוען ומנתח את השיר…');await loadAudioBytes(await f.arrayBuffer(),f.name);toast('השיר נטען: '+f.name+'. עכשיו אפשר לסנכרן מילים בלשונית המילים')}catch(err){console.warn(err);toast('לא הצלחתי לפענח את הקובץ. נסו קובץ MP3 או WAV')}}
 $('#fAud').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)loadAudioFile(f)};
 /* drag and drop anywhere */
