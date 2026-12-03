@@ -77,6 +77,7 @@ h3{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 8px}
 .fonts button{padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:0;min-height:62px}
 .fonts button i{font-style:normal;font-size:24px;line-height:1.2}
 .fonts button small{font:11px Heebo,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fonts button{position:relative}.fonts .rm{position:absolute;top:2px;inset-inline-start:4px;font:12px Heebo,sans-serif;color:var(--mute);padding:0 4px;border-radius:6px}.fonts .rm:hover{color:#fff;background:var(--acc)}.fonts .rm.arm{color:#fff;background:var(--acc)}
 .fonts button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .big{display:flex;flex-direction:column;align-items:flex-start;text-align:start;padding:10px 12px;gap:2px;width:100%;margin-bottom:6px}
 .big b{font-size:15px}.big span{font-size:13px;color:var(--mute)}
@@ -250,12 +251,16 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <div class="edBox"><span>עורכים את הסגנון של:</span><div class="seg edSeg"><button data-v="main">בית</button><button data-v="chorus">פזמון</button><button data-v="title">כותרת</button></div></div>
     <h3>ערכות סגנון</h3>
     <div class="kits" id="kits"></div>
+    <h3>הגופנים שלי</h3>
+    <div class="fonts" id="fontsMine"></div>
+    <div class="row"><button id="bFont">הוספת גופנים מהמחשב</button></div>
+    <p class="hint" id="mineHint">אפשר לבחור כמה קבצי גופן בבת אחת, מסוג TTF,‏ OTF או WOFF. הם נשמרים במכשיר ומופיעים כאן בכל פעם שפותחים את האפליקציה. הקשה על ✕ מוחקת גופן.</p>
     <h3>גופן אומנותי</h3>
     <div class="fonts" id="fonts"></div>
     <details><summary>גופנים פשוטים</summary><div class="fonts" id="fontsP"></div></details>
     <label class="ctl">עובי הגופן<input type="range" data-k="style.weight" min="100" max="900" step="50"><output></output></label>
     <p class="hint">בגופנים שתומכים בזה אפשר לבחור עובי ביניים, למשל 500 או 600 במקום מודגש מלא. בגופנים בעובי אחד המחוון לא משנה.</p>
-    <div class="row"><button id="bFont">גופן משלי</button></div>
+    
     <label class="ctl">גודל<input type="range" data-k="style.size" min="40" max="260" step="1"><output></output></label>
     <label class="ctl">רוחב שורה<input type="range" data-k="style.width" min=".3" max=".98" step=".01"><output></output></label>
     <label class="ctl">ריווח שורות<input type="range" data-k="style.lh" min=".8" max="1.8" step=".01"><output></output></label>
@@ -452,7 +457,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 <input type="file" id="fImg" accept="image/*" hidden>
 <input type="file" id="fAud" accept="audio/*,video/*" hidden>
 <input type="file" id="fProj" accept=".json,application/json" hidden>
-<input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2" hidden>
+<input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
 
 <script>
 {
@@ -482,7 +487,7 @@ const FONTS=[['Frank Ruhl Libre','wght@300..900','a'],['Bellefair','','a'],['Not
 const FONT_BAD=new Set();
 function fontLink(n,w){const l=h('link',{rel:'stylesheet',href:'https://fonts.googleapis.com/css2?family='+n.replace(/ /g,'+')+(w?':'+w:'')+'&display=swap'});
  l.onload=()=>{if(!document.fonts)return;document.fonts.load(`400 24px "${n}"`,'אבג').then(a=>{if(!a.length)badFont(n)}).catch(()=>badFont(n))};l.onerror=()=>badFont(n);document.head.append(l)}
-function badFont(n){FONT_BAD.add(n);$$('#fonts button,#fontsP button').forEach(b=>{if(b.dataset.f===n)b.hidden=true})}
+function badFont(n){if(MYF.has(n))return;FONT_BAD.add(n);$$('#fonts button,#fontsP button').forEach(b=>{if(b.dataset.f===n)b.hidden=true})}
 FONTS.forEach(([n,w])=>{if(n!=='Heebo')fontLink(n,w)});
 const IN={fadeUp:'עלייה רכה',blur:'מיקוד',type:'מכונת כתיבה',pop:'קפיצה',drop:'נפילה',flip:'היפוך',wipe:'חשיפה',brush:'משיכת מכחול',glitch:'גליץ׳',neon:'ניאון',zoom:'זום',spin:'סיבוב',slide:'החלקה',scatter:'התכנסות',rise:'צמיחה'};
 const EMPH={none:'ללא',karaoke:'קריוקי',color:'צבע מילה',pulse:'פעימה',glow:'זוהר',bounce:'ניתור',jitter:'רעד',beat:'על הקצב'};
@@ -1061,14 +1066,25 @@ $$('[data-ck]').forEach(box=>{const k=box.dataset.ck,src=VOC[box.dataset.src];fo
 function syncUI(){[S.style,...Object.values(S.styles||{})].forEach(q=>{if(!q.holdMode)q.holdMode=q.hold?'same':'off';if(q.emphAmt==null)q.emphAmt=1;if(q.emphSoft==null)q.emphSoft=0;if(q.holdEarly==null)q.holdEarly=0;if(!q.hiTex)q.hiTex='none'});$$('[data-k]').forEach(el=>{const v=getK(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v;const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el)});
  $$('[data-ck]').forEach(box=>{const v=getK(box.dataset.ck);[...box.children].forEach((b,i)=>b.classList.toggle('on',box._vals[i]===v))});
  $$('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===styleT().unit));$$('.edSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===ED));
- $$('#fonts button,#fontsP button').forEach(b=>b.classList.toggle('on',b.dataset.f===styleT().font));
+ $$('#fonts button,#fontsP button,#fontsMine button').forEach(b=>b.classList.toggle('on',b.dataset.f===styleT().font));
  $('#aspect').value=S.aspect;updAudUI();const cm=S.motion.cam;$('#camFollow').hidden=cm!=='follow';$('#camKeysBox').hidden=cm!=='keys';$('#camPreset').hidden=cm==='follow'||cm==='keys'||cm==='none'}
 $$('#unitSeg button').forEach(b=>b.onclick=()=>{styleT().unit=b.dataset.v;S.lines.forEach(L=>L._lk=null);syncUI();pushUndo();dirty=true});
-function buildFonts(){const mkB=([n])=>h('button',{'data-f':n,title:n,hidden:FONT_BAD.has(n),on:{click:()=>{styleT().font=n;loadFont();S.lines.forEach(L=>L._lk=null);syncUI();pushUndo();dirty=true}}},h('i',{style:`font-family:"${n}",serif`},'שיר'),h('small',null,n));
- $('#fonts').replaceChildren(...FONTS.filter(f=>f[2]!=='p').map(mkB));$('#fontsP').replaceChildren(...FONTS.filter(f=>f[2]==='p').map(mkB));syncUI()}
+function buildFonts(){const mkB=([n,,c])=>{let arm=false;const rm=c==='m'?h('span',{className:'rm',textContent:'✕',title:'מחיקת הגופן',on:{click:e=>{e.stopPropagation();if(!arm){arm=true;rm.textContent='למחוק?';rm.classList.add('arm');setTimeout(()=>{arm=false;rm.textContent='✕';rm.classList.remove('arm')},3000);return}removeFont(n)}}}):null;
+  return h('button',{'data-f':n,title:n,hidden:c!=='m'&&FONT_BAD.has(n),on:{click:()=>{styleT().font=n;loadFont();S.lines.forEach(L=>L._lk=null);syncUI();pushUndo();dirty=true}}},rm,h('i',{style:`font-family:"${n}",serif`},'שיר'),h('small',null,n))};
+ const mine=FONTS.filter(f=>f[2]==='m');$('#fontsMine').replaceChildren(...mine.map(mkB));$('#fontsMine').hidden=!mine.length;$('#fonts').replaceChildren(...FONTS.filter(f=>f[2]!=='p'&&f[2]!=='m').map(mkB));$('#fontsP').replaceChildren(...FONTS.filter(f=>f[2]==='p').map(mkB));syncUI()}
 KITS.forEach((K,i)=>$('#kits').append(h('button',{className:'kit',style:`background:${K.bg};font-family:"${K.f}",Heebo`,textContent:K.n,on:{click:e=>{Object.assign(styleT(),K.style);if(ED==='main'){Object.assign(S.motion,K.motion);Object.assign(S.fx,K.fx)}loadFont();syncUI();pushUndo();$$('.kit').forEach(k=>k.classList.toggle('on',k===e.currentTarget));S.lines.forEach(L=>L._lk=null);dirty=true;if(!P.playing)previewLine()}}})));
 $('#bFont').onclick=()=>$('#fFont').click();
-$('#fFont').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const name=f.name.replace(/\.[^.]+$/,'');const ff=new FontFace(name,await f.arrayBuffer());await ff.load();document.fonts.add(ff);if(!FONTS.some(x=>x[0]===name))FONTS.unshift([name,'','a']);styleT().font=name;buildFonts();fontsVer++;pushUndo();toast('הגופן נוסף: '+name)}catch(err){toast('לא הצלחתי לטעון את הגופן')}};
+const MYF=new Map();
+async function fontsDb(mode,fn){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('fonts',mode),q=fn(t.objectStore('fonts'));let out;if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+async function registerFont(name,buf){if(MYF.has(name))return;const ff=new FontFace(name,buf.slice(0));await ff.load();document.fonts.add(ff);MYF.set(name,{buf,ff});const i=FONTS.findIndex(x=>x[0]===name);if(i>=0)FONTS[i]=[name,'','m'];else FONTS.unshift([name,'','m']);FONT_BAD.delete(name);fontsVer++}
+async function addFontFiles(files){const added=[],bad=[];for(const f of files){const name=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();if(!name)continue;try{const buf=await f.arrayBuffer();if(MYF.has(name)){added.push(name);continue}await registerFont(name,buf);try{await fontsDb('readwrite',st=>st.put({name,buf,added:Date.now()}))}catch(e){console.warn(e)}added.push(name)}catch(e){bad.push(f.name)}}
+ buildFonts();S.lines.forEach(L=>L._lk=null);dirty=true;
+ if(added.length===1){styleT().font=added[0];syncUI();pushUndo()}
+ toast((added.length?(added.length===1?'נוסף הגופן '+added[0]:'נוספו '+added.length+' גופנים ל"הגופנים שלי"'):'')+(bad.length?(added.length?'. ':'')+'לא הצלחתי לקרוא: '+bad.join(', '):''))}
+async function removeFont(name){const r=MYF.get(name);if(r&&r.ff)try{document.fonts.delete(r.ff)}catch(e){}MYF.delete(name);const i=FONTS.findIndex(x=>x[0]===name&&x[2]==='m');if(i>=0)FONTS.splice(i,1);try{await fontsDb('readwrite',st=>st.delete(name))}catch(e){}buildFonts();fontsVer++;S.lines.forEach(L=>L._lk=null);dirty=true;toast('הגופן '+name+' הוסר')}
+async function loadMyFonts(){try{const all=await fontsDb('readonly',st=>st.getAll());for(const r of all||[]){try{await registerFont(r.name,r.buf)}catch(e){}}if(all&&all.length){buildFonts();dirty=true}}catch(e){}}
+const usedMyFonts=()=>[...new Set([S.style,...Object.values(S.styles)].map(q=>q.font))].filter(n=>MYF.has(n));
+$('#fFont').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addFontFiles(fs)};
 $$('.edSeg button').forEach(b=>b.onclick=()=>{ED=b.dataset.v;syncUI();toast('עורכים עכשיו את הסגנון של '+GROUPS[ED==='main'?'':ED]+'. השינויים חלים על השורות שמסומנות כך')});
 /* layers UI */
 function renderLayers(){const box=$('#layerList');box.replaceChildren(...[...S.layers].reverse().map(l=>h('div',{className:'lyr'+(l===selLayer?' on':''),on:{click:()=>{selLayer=l;renderLayers()}}},
@@ -1292,12 +1308,12 @@ let LOADING=false,AS=null;const CUR={id:null,name:'',dirty:false,saving:false};
 function setSaveState(t){$('#saveState').textContent=t}
 function markDirty(){CUR.dirty=true;setSaveState('יש שינויים');clearTimeout(AS);AS=setTimeout(()=>{if(!EXP.on)saveLib(false)},2500)}
 const DB={db:null};
-function idb(){if(DB.db)return Promise.resolve(DB.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('kliphon',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>{DB.db=r.result;res(DB.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function idb(){if(DB.db)return Promise.resolve(DB.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('kliphon',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'});if(!d.objectStoreNames.contains('fonts'))d.createObjectStore('fonts',{keyPath:'name'})};r.onsuccess=()=>{DB.db=r.result;res(DB.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function dbx(mode,fn){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('projects',mode),q=fn(t.objectStore('projects'));let out;if(q)q.onsuccess=()=>{out=q.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
 const dbAll=()=>dbx('readonly',st=>st.getAll()),dbGet=id=>dbx('readonly',st=>st.get(id)),dbPut=o=>dbx('readwrite',st=>st.put(o)),dbDel=id=>dbx('readwrite',st=>st.delete(id));
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
 async function layerBlob(l,which){const c=which==='orig'?l.orig:l.cv,key=which==='orig'?'o':'c'+l.ver;l._bl=l._bl||{};if(l._bl[which+'k']===key&&l._bl[which])return l._bl[which];const b=await toBlob(c);l._bl[which]=b;l._bl[which+'k']=key;return b}
-async function buildRecord(){const o=JSON.parse(snap());o.v=1;o.startAt=P.t;o.draft=lyrDirty?$('#lyrText').value:null;o.layers=[];
+async function buildRecord(){const o=JSON.parse(snap());o.v=1;o.fonts=usedMyFonts().map(n=>({name:n,buf:MYF.get(n).buf}));o.startAt=P.t;o.draft=lyrDirty?$('#lyrText').value:null;o.layers=[];
  for(const l of S.layers){const q=lprops(l);q.src=await layerBlob(l,'cv');q.orig=l.orig!==l.cv?await layerBlob(l,'orig'):null;o.layers.push(q)}
  if(AU.bytes){AU.blob=AU.blob||new Blob([AU.bytes]);o.audioBlob=AU.blob;o.audioName=AU.name}return o}
 function thumbShot(){const k=220/Math.max(cv.width,cv.height),c=mk(cv.width*k,cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
@@ -1350,12 +1366,12 @@ async function saveBlob(name,blob){if(NATIVE){try{await nativeSave(name,blob)}ca
  const a=h('a',{href:URL.createObjectURL(blob),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
 function b64(buf){const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
-async function exportFile(){toast('אורז את הפרויקט…');const o=JSON.parse(snap());o.v=1;o.layers=S.layers.map(l=>Object.assign(lprops(l),{src:l.cv.toDataURL('image/png'),orig:l.orig!==l.cv?l.orig.toDataURL('image/png'):null}));
+async function exportFile(){toast('אורז את הפרויקט…');const o=JSON.parse(snap());o.v=1;o.fonts=usedMyFonts().map(n=>({name:n,b64:b64(MYF.get(n).buf)}));o.layers=S.layers.map(l=>Object.assign(lprops(l),{src:l.cv.toDataURL('image/png'),orig:l.orig!==l.cv?l.orig.toDataURL('image/png'):null}));
  if(AU.bytes){o.audio=b64(AU.bytes);o.audioName=AU.name}await saveBlob('lyric-clip-project.json',new Blob([JSON.stringify(o)],{type:'application/json'}))}
 
 const imgFrom=src=>new Promise((res,rej)=>{const im=new Image(),url=src instanceof Blob?URL.createObjectURL(src):src;im.onload=()=>{const c=mk(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);if(url!==src)URL.revokeObjectURL(url);res(c)};im.onerror=rej;im.src=url});
 $('#fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await loadProject(JSON.parse(await f.text()));closeModal();toast('הפרויקט נפתח ונשמר ברשימת הפרויקטים');saveLib(false)}catch(err){console.warn(err);toast('הקובץ לא נראה כמו פרויקט של קליפון')}};
-async function loadProject(o,rec){pause();LOADING=true;[o.style,...Object.values(o.styles||{})].forEach(q=>{if(q&&!q.holdMode)q.holdMode=q.hold?'same':'off'});try{
+async function loadProject(o,rec){pause();if(o.fonts&&o.fonts.length){for(const f of o.fonts){if(MYF.has(f.name))continue;try{const buf=f.buf||unb64(f.b64);await registerFont(f.name,buf);fontsDb('readwrite',st=>st.put({name:f.name,buf,added:Date.now()})).catch(()=>{})}catch(e){}}buildFonts()}LOADING=true;[o.style,...Object.values(o.styles||{})].forEach(q=>{if(q&&!q.holdMode)q.holdMode=q.hold?'same':'off'});try{
  const layers=[],idm={};for(const p of o.layers||[]){const cv=await imgFrom(p.src),orig=p.orig?await imgFrom(p.orig):cv;const id=nid();idm[p.id]=id;const l=Object.assign(newLayer(cv,p.name,p.kind),p,{id,cv,orig,ver:1,demo:false});delete l.src;l.thumb=thumb(cv);layers.push(l)}
  S.layers=layers;selLayer=null;S.aspect=o.aspect||'9:16';S.bpm=o.bpm||96;Object.assign(S.style,o.style||{});for(const k of ['chorus','title'])S.styles[k]=Object.assign({},S.styles[k],o.styles&&o.styles[k]||{});Object.assign(S.motion,o.motion||{});Object.assign(S.mot,{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},o.mot||{});S.camKeys=(o.camKeys||[]).map(k=>Object.assign({},k));Object.assign(S.fx,o.fx||{});Object.assign(S.exp,o.exp||{});
  S.lines=(o.lines||[]).map(L=>Object.assign({wt:null,a:''},L,{id:nid(),who:L.who!=null?idm[L.who]||null:null}));
@@ -1498,7 +1514,7 @@ function frame(){if(EXP.offline){requestAnimationFrame(frame);return}let t=now()
  requestAnimationFrame(frame)}
 
 /* ---------- init ---------- */
-loadDemo();gridBeats();buildFonts();syncUI();renderLayers();renderLines();renderKeys();syncLyrText();setCanvasRes(previewShort());fitStage();sizeTl();fitTl();pushUndo();loadFont();
+loadDemo();gridBeats();buildFonts();loadMyFonts();syncUI();renderLayers();renderLines();renderKeys();syncLyrText();setCanvasRes(previewShort());fitStage();sizeTl();fitTl();pushUndo();loadFont();
 P.t=2.6;requestAnimationFrame(frame);
 let userActed=false;['pointerdown','keydown','drop'].forEach(ev=>addEventListener(ev,()=>{userActed=true},{once:true,capture:true}));
 (async()=>{let last=null;try{last=localStorage.getItem('kliphon-last')}catch(e){}
