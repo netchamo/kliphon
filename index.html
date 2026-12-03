@@ -381,6 +381,12 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <label class="ctl">דליפת אור<input type="range" data-k="fx.leak" min="0" max="1" step=".01"><output></output></label>
     <label class="ctl">וינייטה<input type="range" data-k="fx.vig" min="0" max="1" step=".01"><output></output></label>
     <label class="ctl">גרעיניות<input type="range" data-k="fx.grain" min="0" max="1" step=".01"><output></output></label>
+    <h3>פתיחה וסיום</h3>
+    <label class="ctl">פייד אין<input type="range" data-k="fx.fadeIn" min="0" max="6" step=".1"><output></output></label>
+    <label class="ctl">פייד אאוט<input type="range" data-k="fx.fadeOut" min="0" max="10" step=".1"><output></output></label>
+    <div class="ctl c2"><span>צבע הפייד</span><select data-k="fx.fadeColor" aria-label="צבע הפייד" style="width:auto"><option value="#000000">שחור</option><option value="#ffffff">לבן</option><option value="#2a1a0c">חום כהה</option></select><span></span></div>
+    <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-k="fx.fadeAudio" style="flex:none;width:20px;height:20px"><span>גם הצליל מתעמעם יחד עם התמונה</span></label>
+    <p class="hint">הערכים בשניות. הפייד אאוט מסתיים בדיוק בסוף השיר, והוא חל גם על הסרטון המיוצא.</p>
     <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-k="fx.clean" style="flex:none;width:20px;height:20px"><span>טקסט נקי מעל אפקטי הצבע והגרעיניות</span></label>
     <h3>ייצוא</h3>
     <div class="row"><select data-k="exp.res" aria-label="רזולוציה"><option value="720">איכות 720</option><option value="1080">איכות 1080</option></select><select data-k="exp.fps" aria-label="פריימים"><option value="30">30 פריימים</option><option value="60">60 פריימים</option></select></div>
@@ -503,7 +509,7 @@ const S={aspect:'9:16',dur:26,bpm:96,lines:[],layers:[],
  style:{font:'Secular One',weight:400,size:118,lh:1.1,ls:0,width:.82,color:'#ffffff',hi:'#ffcf5c',grad:false,grad2:'#ff8a5c',stroke:0,strokeColor:'#14101a',glow:22,glowColor:'#ff4d8d',shadow:.35,pos:'center',align:'center',ox:0,oy:-.07,fillTex:'none',hiTex:'none',area:'center',sideW:.27,sideX:.15,sideY:.36,hold:false,holdMode:'',emphAmt:1,emphSoft:0,hollow:false,extrude:0,extrudeColor:'#5a2e0c',layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',inDur:.5,stagger:.05,emph:'karaoke',outA:'blur',outDur:.4},
  motion:{fullOnOver:true,arrive:.4,waitCam:true,baseZoom:1,textCam:true,textDepthAuto:true,textDepth:.3,cam:'float',amt:.6,speed:1,beatZoom:0,shake:0,dim:.5,fz:1.08,lean:.7,fy:0,ftr:2.4,intro:true,outro:true,drift:0},
  mot:{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},camKeys:[],
- fx:{part:'dust',dens:.6,partFront:.4,grade:'dream',gradeAmt:.5,leak:.3,vig:.55,grain:.2,clean:true},
+ fx:{fadeIn:0,fadeOut:0,fadeColor:'#000000',fadeAudio:true,part:'dust',dens:.6,partFront:.4,grade:'dream',gradeAmt:.5,leak:.3,vig:.55,grain:.2,clean:true},
  exp:{res:'1080',fps:'30'}};
 const EXP={on:false,rec:null,chunks:[],cancel:false};
 S.styles={chorus:Object.assign({},S.style,{font:'Suez One',color:'#ffe9b0'}),title:Object.assign({},S.style,{font:'Frank Ruhl Libre',weight:900,size:150,area:'center',pos:'center',ox:0,oy:-.05,unit:'line',reveal:'stagger',inA:'blur',inDur:1.2,emph:'none',outA:'blur',outDur:1,hold:false,layer:'front',extrude:.2,width:.8})};
@@ -803,6 +809,7 @@ function post(g,W,H,t,k){const fx=S.fx,A=fx.gradeAmt;g.save();
  if(fx.grain>0){if(!grainPat){const c=mk(256,256),x=c.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);grainPat=g.createPattern(c,'repeat')}
   g.globalCompositeOperation='overlay';g.globalAlpha=fx.grain*.3;const ox=Math.random()*256|0,oy=Math.random()*256|0;g.translate(-ox,-oy);g.fillStyle=grainPat;g.fillRect(0,0,W+256,H+256)}
  g.restore()}
+function fadeEnv(t){const fx=S.fx,a=+fx.fadeIn||0,b=+fx.fadeOut||0;let v=1;if(a>0)v=Math.min(v,clamp(t/a,0,1));if(b>0)v=Math.min(v,clamp((S.dur-t)/b,0,1));return v}
 function render(g,W,H,t){VIS.length=0;const k=Math.min(W,H)/1080,cam=camera(t),be=beatEnv(t);
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';g.fillStyle='#000';g.fillRect(0,0,W,H);
  g.save();const MB=S.mot.all*S.mot.beat,bz=1+be*S.motion.beatZoom*.035*MB;let sx=0,sy=0;
@@ -813,8 +820,9 @@ function render(g,W,H,t){VIS.length=0;const k=Math.min(W,H)/1080,cam=camera(t),b
  let mid=false;const doMid=()=>{if(mid)return;mid=true;drawParticles(g,W,H,t,k,false);g.save();camT();drawLyrics(g,W,H,t,k,'back');g.restore()};
  for(const l of S.layers){if(!l.vis)continue;if(l.kind!=='bg')doMid();drawLayer(g,l,W,H,t,cam)}
  doMid();drawParticles(g,W,H,t,k,true);const clean=S.fx.clean!==false;if(!clean){g.save();camT();drawLyrics(g,W,H,t,k,'front');g.restore()}
- g.restore();post(g,W,H,t,k);
- if(clean){g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';tf();camT();drawLyrics(g,W,H,t,k,'front');g.restore()}}
+ g.restore();post(g,W,H,t,k);const FE=fadeEnv(t);
+ if(clean){g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';tf();camT();drawLyrics(g,W,H,t,k,'front');g.restore()}
+ if(FE<1){g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.filter='none';g.globalAlpha=1-FE;g.fillStyle=S.fx.fadeColor||'#000';g.fillRect(0,0,W,H);g.restore()}}
 
 /* ---------- canvas / stage ---------- */
 const cv=$('#cv'),gx=cv.getContext('2d');
@@ -854,6 +862,7 @@ function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=ge
  {tg.fillStyle='rgba(255,207,92,.75)';let i=0;while(i<S.lines.length){const G=groupOf(S.lines[i]);if(G.length>1){const a=tx(G[0].s),b=tx(Math.max(...G.map(M=>M.e)));if(b>0&&a<W){tg.fillRect(a,y1-5,Math.max(2,b-a),2.5);G.forEach(M=>{const x=tx(M.s);tg.fillRect(x,y1-7,2,6)})}}i=S.lines.indexOf(G[G.length-1])+1}}
  if(TL.drag&&TL.drag.mode==='box'&&TL.drag.moved){const a=Math.min(TL.drag.x0,TL.drag.x1),b=Math.max(TL.drag.x0,TL.drag.x1);tg.fillStyle='rgba(255,207,92,.15)';tg.fillRect(a,y1-4,b-a,y2-y1+8);tg.strokeStyle='#ffcf5c';tg.lineWidth=1;tg.strokeRect(a+.5,y1-3.5,b-a,y2-y1+7)}
  if(TL.dropX!=null){tg.fillStyle='#ffcf5c';tg.fillRect(TL.dropX-1,0,2,H);tg.font='bold 12px Heebo,sans-serif';tg.textBaseline='top';tg.direction='rtl';tg.textAlign='left';tg.fillText('שחררו כאן · '+fmt(tlT(TL.dropX)),TL.dropX+6,26)}
+ {const a=+S.fx.fadeIn||0,b=+S.fx.fadeOut||0;tg.fillStyle='rgba(0,0,0,.45)';if(a>0){tg.beginPath();tg.moveTo(tx(0),22);tg.lineTo(tx(a),22);tg.lineTo(tx(0),62);tg.fill()}if(b>0){tg.beginPath();tg.moveTo(tx(S.dur),22);tg.lineTo(tx(S.dur-b),22);tg.lineTo(tx(S.dur),62);tg.fill()}}
  const px=tx(t);tg.fillStyle='#ff5a4e';tg.fillRect(px-1,0,2,H);tg.beginPath();tg.moveTo(px-6,0);tg.lineTo(px+6,0);tg.lineTo(px,8);tg.fill()}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function rescaleWT(L,os,oe){if(!L.wt)return;const d=Math.max(.01,oe-os);L.wt=L.wt.map(v=>Number.isFinite(v)?L.s+(v-os)/d*(L.e-L.s):v)}
@@ -1382,7 +1391,7 @@ function hitLine(e){const r=cv.getBoundingClientRect(),q=toLay(e),x=q.x,y=q.y,p=
 
 /* ---------- loop ---------- */
 let lastTc='';
-function frame(){let t=now();
+function frame(){let t=now();if(AU.gain&&AU.ctx){const v=P.playing&&S.fx.fadeAudio!==false?fadeEnv(t):1;if(Math.abs(AU.gain.gain.value-v)>.002)AU.gain.gain.setTargetAtTime(v,AU.ctx.currentTime,.03)}
  if(P.playing&&t>=S.dur){pause();P.t=S.dur;t=S.dur;finishExport()}
  if(P.playing||dirty){render(gx,cv.width,cv.height,t);if(!EXP.on)overlay(gx);drawTl(t);
   if(P.playing){const d=devicePixelRatio||1,W=tl.width/d,x=tx(t);if(x>W-40||x<0){TL.scroll=Math.max(0,t*TL.pps-W*.25)}}
