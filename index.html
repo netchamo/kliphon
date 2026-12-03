@@ -52,6 +52,7 @@ input[type=color]{width:38px;height:34px;border:1px solid var(--line);border-rad
 .side{grid-row:2/4;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
 .flash{animation:fl 1.6s}@keyframes fl{0%,60%{box-shadow:0 0 0 2px var(--acc);border-radius:8px}100%{box-shadow:none}}
 .row .ms{flex:0 0 34px;width:34px;min-width:0;padding:6px 0;font-weight:700}.ms.on{background:#ff5a4e;color:#fff;border-color:#ff5a4e}#s1.on,#s2.on{background:#ffcf5c;color:#1a1208;border-color:#ffcf5c}.row .tdot{flex:0 0 10px;width:10px;height:10px;min-width:0;padding:0;border-radius:50%}.tst{flex:none;font-size:12px;color:var(--mute)}.tst.live{color:#7ee08a}
+#lyrOps[hidden]{display:none!important}
 .tabs{display:flex;gap:2px;padding:8px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{border:0;background:none;padding:8px 7px;border-radius:8px;white-space:nowrap;color:var(--mute);font-weight:500;flex:1}
 .tabs button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
@@ -214,7 +215,8 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
      <label class="ctl">רגישות<input type="range" id="kTol" min="4" max="70" step="1" value="24"><output>24</output></label>
      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="kGlobal" style="flex:none;width:20px;height:20px"><span>הסרה מכל התמונה, גם מתוך האותיות. מתאים לכיתוב ולוגו</span></label>
      <div class="row"><button id="bKey">הסרת רקע אחיד</button><button id="bOrig">שחזור מקור</button></div>
-     <div class="row"><button id="lUp" title="קדימה">קדימה</button><button id="lDown">אחורה</button><button id="lDup">שכפול</button><button id="lDel">מחיקה</button></div>
+     <div class="row"><button id="lTop">לחזית</button><button id="lUp">צעד קדימה</button><button id="lDown">צעד אחורה</button><button id="lBot">הכי אחורה</button></div>
+     <div class="row"><button id="lDup">שכפול</button><button id="lDel">מחיקה</button></div>
     </div>
    </section>
 
@@ -429,6 +431,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
    <span class="tc" id="tc">0:00.0 / 0:00.0</span>
    <button id="tapBtn" class="pri">הקשה</button>
    <button id="fitTl" title="התאמת ציר הזמן">התאמת ציר</button>
+   <span id="lyrOps" hidden style="display:inline-flex;gap:4px;align-items:center"><span id="lyrCnt" class="hint" style="margin:0 4px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><button id="oTop" title="לחזית (קנטרול שיפט ])">⤒ לחזית</button><button id="oUp" title="צעד קדימה (קנטרול ])">↑ צעד</button><button id="oDn" title="צעד אחורה (קנטרול [)">↓ צעד</button><button id="oBot" title="הכי אחורה (קנטרול שיפט [)">⤓ אחורה</button></span>
    <button id="snapBtn" title="שמירת תמונה של הרגע הזה באיכות מלאה (מקש I)">📷 צילום מסך</button>
    <select id="rate" title="מהירות ניגון" aria-label="מהירות ניגון" style="width:auto"><option value="1">מהירות רגילה</option><option value=".75">מהירות 0.75</option><option value=".5">מהירות 0.5</option></select>
   </div>
@@ -481,7 +484,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 <script>
 {
 'use strict';
-const APP_VER='2026.12.03.1820';
+const APP_VER='2026.12.03.1840';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fract=v=>v-Math.floor(v);
 const rnd=i=>fract(Math.sin(i*127.1+311.7)*43758.5453);
@@ -920,7 +923,7 @@ function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=ge
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function rescaleWT(L,os,oe){if(!L.wt)return;const d=Math.max(.01,oe-os);L.wt=L.wt.map(v=>Number.isFinite(v)?L.s+(v-os)/d*(L.e-L.s):v)}
 const SEL=new Set();let CLIP=[];
-function selInfo(){if(SEL.size)TL.pick='line';$('#tSelInfo').textContent=SEL.size?(SEL.size===1?'שורה אחת נבחרה':`${SEL.size} שורות נבחרו`):'';markLine();dirty=true}
+function selInfo(){if(SEL.size){TL.pick='line';const o=$('#lyrOps');if(o)o.hidden=true}$('#tSelInfo').textContent=SEL.size?(SEL.size===1?'שורה אחת נבחרה':`${SEL.size} שורות נבחרו`):'';markLine();dirty=true}
 function snapT(t,ex){if(!$('#tSnap').checked)return t;const th=8/TL.pps;let best=t,bd=th;const c=[0,P.t];for(const L of S.lines){if(ex&&ex.has(L))continue;c.push(L.s,L.e)}
  for(const v of c){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}if(best===t){const i=beatIdx(t);for(const j of [i,i+1]){const v=AU.beats[j];if(v!=null){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}}}return best}
 const tlT=x=>(x-12+TL.scroll)/TL.pps;
@@ -973,7 +976,7 @@ function moveGroup(g,dt){const mn=Math.min(...g.map(L=>L.s)),mx=Math.max(...g.ma
 const cloneL=L=>({id:nid(),cont:!!L.cont,cam:L.cam||'',text:L.text,s:L.s,e:L.e,wt:L.wt?L.wt.slice():null,a:L.a||'',who:L.who||null,g:L.g||'',side:L.side||'',pos:L.pos?{...L.pos}:null});
 function opSelAll(){SEL.clear();S.lines.forEach(L=>SEL.add(L));selInfo()}
 function pickedLayer(){return TL.pick==='layer'&&selLayer&&S.layers.includes(selLayer)?selLayer:null}
-function opDelete(){{const l=pickedLayer();if(l){S.layers=S.layers.filter(x=>x!==l);selLayer=null;TL.pick=null;renderLayers();pushUndo();dirty=true;toast('השכבה נמחקה. קנטרול Z מחזיר');return}}const g=selOrCur();if(!g.length)return;S.lines=S.lines.filter(L=>!g.includes(L));SEL.clear();if(g.includes(selLine))selLine=null;after(g.length===1?'השורה נמחקה':`נמחקו ${g.length} שורות`)}
+function opDelete(){{const l=pickedLayer();if(l){const G=new Set(selLs());G.add(l);S.layers=S.layers.filter(x=>!G.has(x));LSEL.clear();selLayer=null;TL.pick=null;renderLayers();pushUndo();dirty=true;toast('השכבה נמחקה. קנטרול Z מחזיר');return}}const g=selOrCur();if(!g.length)return;S.lines=S.lines.filter(L=>!g.includes(L));SEL.clear();if(g.includes(selLine))selLine=null;after(g.length===1?'השורה נמחקה':`נמחקו ${g.length} שורות`)}
 function opSplit(){const t=now(),g=(SEL.size?[...SEL]:S.lines).filter(L=>L.s+.05<t&&t<L.e-.05);if(!g.length)return toast('הסמן לא נמצא בתוך שורה. מזיזים אותו לנקודת החיתוך');let n=0;
  for(const L of g){const w=wordsOf(L);if(w.length<2)continue;const tm=timing(L);const k=clamp(tm.ws.filter(v=>v<t).length,1,w.length-1);
   const B={id:nid(),cont:true,text:w.slice(k).join(' '),s:t,e:L.e,wt:L.wt?L.wt.slice(k):null,a:L.a||'',who:L.who||null};
@@ -1138,7 +1141,7 @@ const usedMyFonts=()=>[...new Set([S.style,...Object.values(S.styles)].map(q=>q.
 $('#fFont').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addFontFiles(fs)};
 $$('.edSeg button').forEach(b=>b.onclick=()=>{ED=b.dataset.v;syncUI();toast('עורכים עכשיו את הסגנון של '+GROUPS[ED==='main'?'':ED]+'. השינויים חלים על השורות שמסומנות כך')});
 /* layers UI */
-function renderLayers(){const box=$('#layerList');box.replaceChildren(...[...S.layers].reverse().map(l=>h('div',{className:'lyr'+(l===selLayer?' on':''),on:{click:()=>{selLayer=l;renderLayers()}}},
+function renderLayers(){{const G=selLs(),o=$('#lyrOps');if(o){o.hidden=!G.length||TL.pick==='line'&&SEL.size>0;$('#lyrCnt').textContent=G.length>1?G.length+' נבחרו':(G[0]?G[0].name:'')}}const box=$('#layerList');box.replaceChildren(...[...S.layers].reverse().map(l=>h('div',{className:'lyr'+(l===selLayer||LSEL.has(l)&&LSEL.size>1?' on':''),on:{click:e=>pickL(l,e.shiftKey||e.ctrlKey||e.metaKey||TL.multi)}},
  h('img',{src:l.thumb,alt:''}),h('span',{className:'nm',textContent:l.name}),h('span',{className:'tag',textContent:(l.kind==='bg'?'רקע':l.kind==='over'?'כיתוב':'דמות')+(l.t0!=null?' · בזמן':'')}),
  h('button',{textContent:l.vis?'👁':'—',title:'הצגה',on:{click:e=>{e.stopPropagation();l.vis=!l.vis;renderLayers();pushUndo();dirty=true}}}))));
  if(!S.layers.length)box.append(h('p',{className:'hint',textContent:'עדיין אין שכבות. מתחילים בתמונה.'}));
@@ -1164,7 +1167,8 @@ function keyGlobal(l,tol){const src=l.orig,w=src.width,h=src.height,c=mk(w,h),x=
 $('#bKey').onclick=()=>{if(!selLayer)return;toast('מנקה רקע…');setTimeout(()=>{keyOut(selLayer,+$('#kTol').value);toast('הרקע האחיד הוסר. אפשר לשנות רגישות ולנסות שוב')},30)};
 $('#bOrig').onclick=()=>{if(!selLayer)return;selLayer.cv=selLayer.orig;selLayer.ver++;selLayer.thumb=thumb(selLayer.cv);renderLayers();dirty=true};
 const moveL=d=>{if(!selLayer)return;const i=S.layers.indexOf(selLayer),j=i+d;if(j<0||j>=S.layers.length)return;S.layers.splice(i,1);S.layers.splice(j,0,selLayer);renderLayers();pushUndo();dirty=true};
-$('#lUp').onclick=()=>moveL(1);$('#lDown').onclick=()=>moveL(-1);
+$('#lUp').onclick=()=>stepL(1);$('#lDown').onclick=()=>stepL(-1);$('#lTop').onclick=()=>edgeL(1);$('#lBot').onclick=()=>edgeL(-1);
+$('#oTop').onclick=()=>edgeL(1);$('#oUp').onclick=()=>stepL(1);$('#oDn').onclick=()=>stepL(-1);$('#oBot').onclick=()=>edgeL(-1);
 $('#lDup').onclick=()=>{if(!selLayer)return;const c=Object.assign({},selLayer,{id:nid(),name:selLayer.name+' · עותק',x:selLayer.x+.05,_bk:null});const i=S.layers.indexOf(selLayer);S.layers.splice(i+1,0,c);selLayer=c;renderLayers();pushUndo();dirty=true};
 $('#lDel').onclick=()=>{if(!selLayer)return;S.layers=S.layers.filter(l=>l!==selLayer);selLayer=null;renderLayers();renderLines();pushUndo();dirty=true};
 let imgMode='bg';$('#bBG').onclick=()=>{imgMode='bg';$('#fImg').click()};$('#bOV').onclick=()=>{imgMode='over';$('#fImg').click()};$('#bCH').onclick=()=>{imgMode='char';$('#fImg').click()};$('#bAI').onclick=()=>{imgMode='ai';$('#fImg').click()};
@@ -1297,6 +1301,7 @@ function updAdj(t){const L=S.lines.find(L=>t>=L.s-.25&&t<=L.e+.1)||selLine;if(L!
 $('#play').onclick=()=>P.playing?pause():play();$('#toStart').onclick=()=>seek(0);$('#fitTl').onclick=fitTl;
 document.addEventListener('keydown',e=>{if(ED_OPEN)return;const tag=(e.target.tagName||'').toLowerCase(),typing=tag==='input'&&e.target.type!=='range'&&e.target.type!=='checkbox'||tag==='textarea'||tag==='select',mod=e.ctrlKey||e.metaKey;
  if(mod&&!typing&&!e.altKey){const k=e.code;
+  if((k==='BracketRight'||k==='BracketLeft')&&selLs().length){e.preventDefault();const d=k==='BracketRight'?1:-1;e.shiftKey?edgeL(d):stepL(d);return}
   if(k==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}if(k==='KeyY'){e.preventDefault();redo();return}
   if(k==='KeyA'){e.preventDefault();opSelAll();return}if(k==='KeyC'){e.preventDefault();opCopy();return}if(k==='KeyX'){e.preventDefault();opCut();return}
   if(k==='KeyV'){e.preventDefault();opPaste();return}if(k==='KeyD'){e.preventDefault();opDup();return}if(k==='KeyS'){e.preventDefault();saveLib(true);return}return}
@@ -1317,16 +1322,26 @@ stage.addEventListener('pointerdown',e=>{if(SY.on){tap();return}const r=cv.getBo
  const v=tab!=='layers'?hitLine(e):null;
  if(v){const L=v.L;if(e.shiftKey||e.ctrlKey||e.metaKey||TL.multi)SEL.add(L);else{SEL.clear();SEL.add(L)}selLine=L;selInfo();
   const q0=toLay(e);sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:'line',L,o:L.pos?[L.pos.x,L.pos.y]:[v.zx,v.zy],q0,moved:false};stage.setPointerCapture(e.pointerId);dirty=true;return}
- const pl=hitLayerAt(e);if(pl){if(SEL.size){SEL.clear();selInfo()}selLayer=pl;TL.pick='layer';renderLayers();}
- sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:pl?'layer':tab==='text'?'text':(selLayer&&tab==='layers'?'layer':null),moved:false};
- if(sd.mode){stage.setPointerCapture(e.pointerId);const st=styleT();sd.o=sd.mode==='text'?[st.ox,st.oy]:[selLayer.x,selLayer.y]}
- else if(SEL.size){SEL.clear();selInfo()}});
+ const add=e.shiftKey||e.ctrlKey||e.metaKey||TL.multi,pl=hitLayerAt(e);if(pl)pickL(pl,add);
+ const bgMove=!pl&&tab==='layers'&&selLayer&&selLayer.kind==='bg'&&!add;
+ sd={x:e.clientX,y:e.clientY,w:r.width,h:r.height,mode:pl||bgMove?'layer':tab==='text'&&e.altKey?'text':'mbox',moved:false,add,pl};
+ stage.setPointerCapture(e.pointerId);
+ if(sd.mode==='layer'){const G=pl?selLs():[selLayer];if(pl&&!LSEL.has(pl))G.push(pl);sd.grp=G.map(l=>({l,x:l.x,y:l.y}))}
+ else if(sd.mode==='text'){const st=styleT();sd.o=[st.ox,st.oy]}
+ else{sd.c0=[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height];sd.c1=sd.c0}
+ if(!pl&&SEL.size){SEL.clear();selInfo()}
+ if(!pl&&!add&&!bgMove&&(LSEL.size||selLayer)){LSEL.clear();if(tab!=='layers')selLayer=null;renderLayers();dirty=true}});
 stage.addEventListener('pointermove',e=>{if(!sd||!sd.mode){const v=tab!=='layers'&&!SY.on?hitLine(e):null,L=v?v.L:null,ly=!L&&!SY.on?hitLayerAt(e):null;if(L!==hoverL||ly!==hoverLy){hoverL=L;hoverLy=ly;stage.style.cursor=L||ly?'move':'';dirty=true}return}
  const dx=(e.clientX-sd.x)/sd.w,dy=(e.clientY-sd.y)/sd.h;if(Math.abs(dx)+Math.abs(dy)>.002)sd.moved=true;if(!sd.moved)return;
  if(sd.mode==='line'){const q=toLay(e),ddx=(q.x-sd.q0.x)/cv.width,ddy=(q.y-sd.q0.y)/cv.height;let x=clamp(sd.o[0]+ddx,0,1);sd.snapX=Math.abs(x-.5)<.012&&!e.altKey;if(sd.snapX)x=.5;sd.L.pos={x,y:clamp(sd.o[1]+ddy,0,1)};sd.L._lk=null}
  else if(sd.mode==='text'){const st=styleT();st.ox=clamp(sd.o[0]+dx,-.5,.5);st.oy=clamp(sd.o[1]+dy,-.5,.5);S.lines.forEach(L=>L._lk=null);syncUI()}
- else{selLayer.x=clamp(sd.o[0]+dx,-.7,.7);selLayer.y=clamp(sd.o[1]+dy,-.7,.7);renderLayers()}dirty=true});
-stage.addEventListener('pointerup',()=>{if(sd&&sd.moved){if(sd.mode==='line'){renderLines();toast('המיקום של השורה נשמר. לחיצה כפולה עליה מחזירה אותה למקום האוטומטי')}pushUndo()}sd=null;dirty=true});
+ else if(sd.mode==='mbox'){const r=cv.getBoundingClientRect();sd.c1=[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]}
+ else{for(const q of sd.grp){q.l.x=clamp(q.x+dx,-.9,.9);q.l.y=clamp(q.y+dy,-.9,.9)}renderLayers()}dirty=true});
+stage.addEventListener('pointerup',()=>{if(sd&&sd.mode==='layer'&&!sd.moved&&!sd.add&&sd.pl&&LSEL.size>1){LSEL.clear();LSEL.add(sd.pl);selLayer=sd.pl;renderLayers()}
+ if(sd&&sd.mode==='mbox'){const b=sd,x0=Math.min(b.c0[0],b.c1[0]),x1=Math.max(b.c0[0],b.c1[0]),y0=Math.min(b.c0[1],b.c1[1]),y1=Math.max(b.c0[1],b.c1[1]);
+  if(b.moved){if(!b.add)LSEL.clear();const hit=S.layers.filter(l=>l.kind!=='bg'&&lOn(l)).filter(l=>{const R=lrect(l);return R&&R[0]<x1&&x0<R[2]&&R[1]<y1&&y0<R[3]});hit.forEach(l=>LSEL.add(l));if(hit.length){selLayer=hit[hit.length-1];TL.pick='layer'}renderLayers();if(hit.length)toast(LSEL.size===1?'נבחרה תמונה אחת':`נבחרו ${LSEL.size} תמונות. גוררים אחת מהן כדי להזיז את כולן`)}
+  else if(!b.add&&(LSEL.size||selLayer)&&TL.pick==='layer'){LSEL.clear();if(tab!=='layers')selLayer=null;renderLayers()}sd=null;dirty=true;return}
+ if(sd&&sd.moved){if(sd.mode==='line'){renderLines();toast('המיקום של השורה נשמר. לחיצה כפולה עליה מחזירה אותה למקום האוטומטי')}pushUndo()}sd=null;dirty=true});
 stage.addEventListener('pointerleave',()=>{if(hoverL||hoverLy){hoverL=null;hoverLy=null;dirty=true}});
 stage.addEventListener('dblclick',e=>{const v=hitLine(e);if(v)openEdit(v)});
 let ED_OPEN=null;
@@ -1348,7 +1363,7 @@ function closeEdit(keep){const E=ED_OPEN;if(!E)return;ED_OPEN=null;E.box.remove(
  if(!keep)L.text=E.orig;else{L.text=E.ta.value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||E.orig;if(L.wt&&L.wt.length!==wordsOf(L).length)L.wt=null}
  L._lk=null;S.lines.forEach(q=>{if(groupOf(L).includes(q))q._lk=null});renderLines();syncLyrText();if(keep&&L.text!==E.orig)pushUndo();dirty=true}
 stage.addEventListener('wheel',e=>{const now=performance.now(),pl=(stage._wl&&now-stage._wt<350?stage._wl:null)||hitLayerAt(e);
- if(pl){e.preventDefault();stage._wl=pl;stage._wt=now;if(selLayer!==pl){selLayer=pl;TL.pick='layer';if(SEL.size){SEL.clear();selInfo()}}pl.scale=clamp(pl.scale*(e.deltaY<0?1.05:1/1.05),.1,4);renderLayers();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400);return}
+ if(pl){e.preventDefault();stage._wl=pl;stage._wt=now;if(selLayer!==pl&&!LSEL.has(pl)){LSEL.clear();LSEL.add(pl);selLayer=pl;TL.pick='layer';if(SEL.size){SEL.clear();selInfo()}}const f=e.deltaY<0?1.05:1/1.05;(LSEL.has(pl)&&LSEL.size>1?[...LSEL]:[pl]).forEach(l=>l.scale=clamp(l.scale*f,.1,4));renderLayers();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400);return}
  if(tab==='layers'&&selLayer){e.preventDefault();selLayer.scale=clamp(selLayer.scale*(e.deltaY<0?1.05:1/1.05),.1,4);renderLayers();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}
  else if(tab==='text'){e.preventDefault();const st=styleT();st.size=clamp(st.size+(e.deltaY<0?3:-3),40,260);syncUI();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}},{passive:false});
 $('#aspect').onchange=e=>{S.aspect=e.target.value;setCanvasRes(previewShort());fitStage();pushUndo()};
@@ -1469,7 +1484,21 @@ async function exportRealtime(){if(EXP.on)return;const mm=pickMime();if(!mm||!cv
 function finishExport(){if(EXP.on&&EXP.rec&&EXP.rec.state!=='inactive')setTimeout(()=>{try{EXP.rec.stop()}catch(e){}},150)}
 
 /* ---------- on-canvas layer picking ---------- */
-let hoverLy=null;
+let hoverLy=null;const LSEL=new Set();
+function selLs(){const a=[...LSEL].filter(l=>S.layers.includes(l));if(a.length)return a;return selLayer&&S.layers.includes(selLayer)?[selLayer]:[]}
+function pickL(l,add){if(add){if(LSEL.size===0&&selLayer&&selLayer!==l&&S.layers.includes(selLayer))LSEL.add(selLayer);if(LSEL.has(l)&&LSEL.size>1){LSEL.delete(l);if(selLayer===l)selLayer=[...LSEL].pop()}else{LSEL.add(l);selLayer=l}}else{if(!LSEL.has(l)||LSEL.size<2){LSEL.clear();LSEL.add(l)}selLayer=l}TL.pick='layer';if(SEL.size){SEL.clear();selInfo()}renderLayers();dirty=true}
+function lrect(l){const H=l._hm;if(!H)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [a,b] of [[-H.dw/2,-H.dh],[H.dw/2,-H.dh],[-H.dw/2,0],[H.dw/2,0]]){const q=H.m.transformPoint(new DOMPoint(a,b));x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)}return [x0,y0,x1,y1]}
+const lOn=l=>l.vis&&layerAlpha(l,P.t)>0;
+function ovl(a,b){const A=lrect(a),B=lrect(b);if(!A||!B)return true;return A[0]<B[2]&&B[0]<A[2]&&A[1]<B[3]&&B[1]<A[3]}
+function stepL(dir){const G=selLs();if(!G.length){toast('בוחרים קודם דמות או תמונה');return}const GS=new Set(G);let moved=0;
+ const order=[...G].sort((a,b)=>(S.layers.indexOf(b)-S.layers.indexOf(a))*dir);
+ for(const l of order){const L=S.layers,i=L.indexOf(l);let j=i+dir,tgt=null;
+  while(j>=0&&j<L.length){const o=L[j];if(dir<0&&o.kind==='bg'&&l.kind!=='bg')break;if(!GS.has(o)&&lOn(o)&&o.kind!=='bg'&&ovl(l,o)){tgt=o;break}j+=dir}
+  if(!tgt)continue;L.splice(i,1);const k=L.indexOf(tgt);L.splice(dir>0?k+1:k,0,l);moved++}
+ renderLayers();dirty=true;if(moved){pushUndo();toast(dir>0?'צעד אחד קדימה':'צעד אחד אחורה')}else toast(dir>0?'אין דמות חופפת מעליה, היא כבר הכי קדימה במקום הזה':'אין דמות חופפת מתחתיה, היא כבר הכי אחורה במקום הזה')}
+function edgeL(dir){const G=selLs();if(!G.length){toast('בוחרים קודם דמות או תמונה');return}const L=S.layers,keep=G.sort((a,b)=>L.indexOf(a)-L.indexOf(b));S.layers=L.filter(l=>!keep.includes(l));
+ if(dir>0)S.layers.push(...keep);else{let k=0;S.layers.forEach((l,i)=>{if(l.kind==='bg')k=i+1});if(keep.every(l=>l.kind==='bg'))k=0;S.layers.splice(k,0,...keep)}
+ renderLayers();pushUndo();dirty=true;toast(dir>0?'הועבר לחזית':'הועבר הכי אחורה, מעל הרקע')}
 function hitLayerAt(e){const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;
  for(const l of [...S.layers].reverse()){if(!l.vis||l.kind==='bg'||!l._hm||layerAlpha(l,P.t)<=0)continue;const H=l._hm,q=H.m.inverse().transformPoint(new DOMPoint(px,py));
   if(q.x<-H.dw/2||q.x>H.dw/2||q.y<-H.dh||q.y>0)continue;let ix=Math.floor((q.x+H.dw/2)/H.z),iy=Math.floor((q.y+H.dh)/H.z);if(l.flip)ix=H.iw-1-ix;
@@ -1478,7 +1507,7 @@ function hitLayerAt(e){const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/
 /* ---------- on-canvas line handles ---------- */
 let hoverL=null;
 function overlay(g){const W=cv.width,H=cv.height,u=Math.max(1,W/700)/Math.max(.2,TXM.a);g.save();
- {const dl=sd&&sd.mode==='layer'?selLayer:null;for(const l of [hoverLy,dl,tab==='layers'?selLayer:null]){if(!l||!l._hm||l.kind==='bg')continue;const Hm=l._hm,uu=Math.max(1,W/700);g.setTransform(Hm.m);g.setLineDash(l===dl||l===selLayer?[]:[6*uu,4*uu]);g.lineWidth=1.6*uu;g.strokeStyle=l===dl||l===selLayer?'rgba(64,224,208,.9)':'rgba(255,255,255,.6)';g.strokeRect(-Hm.dw/2,-Hm.dh,Hm.dw,Hm.dh)}g.setLineDash([])}g.setTransform(TXM);g.filter='none';g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ {const dl=sd&&sd.mode==='layer'?selLayer:null;const SL=new Set(selLs().filter(l=>TL.pick==='layer'||tab==='layers'));if(sd&&sd.grp)sd.grp.forEach(q=>SL.add(q.l));for(const l of [hoverLy,...SL]){if(!l||!l._hm||l.kind==='bg'&&!SL.has(l))continue;const dl=SL.has(l)?l:null;const Hm=l._hm,uu=Math.max(1,W/700);g.setTransform(Hm.m);g.setLineDash(l===dl||l===selLayer?[]:[6*uu,4*uu]);g.lineWidth=1.6*uu;g.strokeStyle=l===dl||l===selLayer?'rgba(64,224,208,.9)':'rgba(255,255,255,.6)';g.strokeRect(-Hm.dw/2,-Hm.dh,Hm.dw,Hm.dh)}g.setLineDash([]);if(sd&&sd.mode==='mbox'&&sd.moved){g.setTransform(1,0,0,1,0,0);const uu=Math.max(1,W/700);g.fillStyle='rgba(64,224,208,.12)';g.strokeStyle='rgba(64,224,208,.9)';g.lineWidth=uu;const a=sd.c0,b=sd.c1;g.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]));g.strokeRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))}}g.setTransform(TXM);g.filter='none';g.globalAlpha=1;g.globalCompositeOperation='source-over';
  for(const v of VIS){const sel=SEL.has(v.L),hov=v.L===hoverL;if(!sel&&!hov)continue;const p=8*u;g.setLineDash(sel?[]:[6*u,4*u]);g.lineWidth=(sel?2:1.4)*u;g.strokeStyle=sel?'rgba(255,207,92,.95)':'rgba(255,255,255,.7)';g.strokeRect(v.x0-p,v.y0-p,v.x1-v.x0+p*2,v.y1-v.y0+p*2);
   if(sel){g.setLineDash([]);g.fillStyle='rgba(255,207,92,.95)';g.beginPath();g.arc((v.x0+v.x1)/2,v.y0-p,4*u,0,7);g.fill()}}
  if(sd&&sd.mode==='line'&&sd.snapX){g.setTransform(1,0,0,1,0,0);g.setLineDash([4*u,4*u]);g.strokeStyle='rgba(255,90,78,.8)';g.lineWidth=u;g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.stroke()}
@@ -1619,7 +1648,7 @@ if(window.claude&&window.claude.use){
   const st=d&&d.install?await d.install.state():'unavailable';const b=$('#install');
   if(st==='available'){b.hidden=false;b.onclick=()=>d.install.request().then(r=>{if(r==='installed')b.hidden=true}).catch(()=>{})}
   else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='פתיחת האפליקציה';b.onclick=()=>d.install.open().catch(()=>{})}}catch(e){}}).catch(()=>{})}
-window.__S=S;window.__VIS=VIS;Object.defineProperty(window,'__TXM',{get:()=>TXM});window.__seek=seek;window.__load=loadProject;window.__render=()=>{dirty=true};
+window.__S=S;window.__selLs=()=>selLs().map(l=>l.name);window.__VIS=VIS;Object.defineProperty(window,'__TXM',{get:()=>TXM});window.__seek=seek;window.__load=loadProject;window.__render=()=>{dirty=true};
 }
 </script>
 </body>
