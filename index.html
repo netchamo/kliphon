@@ -299,6 +299,8 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
     <label class="ctl">מרווח רצף<input type="range" data-k="style.stagger" min="0" max=".25" step=".005"><output></output></label>
     <h3>הדגשה בזמן השירה</h3>
     <div class="chips" data-ck="style.emph" data-src="EMPH"></div>
+    <label class="ctl c2" style="grid-template-columns:92px minmax(0,1fr)"><span>צבע אחרי השירה</span><select data-k="style.hiTex" aria-label="המילוי של מילה שכבר הושרה"><option value="none">לפי צבע ההדגשה</option><option value="ivory">שנהב עתיק</option><option value="light">קלף בהיר</option><option value="parch">קלף מוזהב</option><option value="gold">זהב עתיק</option></select></label>
+    <div class="ctl c2"><span>צבע ההדגשה</span><input type="color" data-k="style.hi"><span class="hint" style="margin:0">פעיל כשבוחרים "לפי צבע ההדגשה"</span></div>
     <label class="ctl">עוצמת ההדגשה<input type="range" data-k="style.emphAmt" min="0" max="1" step=".01"><output></output></label>
     <label class="ctl">ריכוך ההדגשה<input type="range" data-k="style.emphSoft" min="0" max="1" step=".01"><output></output></label>
     <p class="hint">עוצמה נמוכה מקרבת את צבע ההדגשה לצבע הטקסט ומקטינה קפיצות. ריכוך הופך את מילוי הקריוקי למעבר רך, ואת שינויי הצבע והגודל להדרגתיים.</p>
@@ -331,7 +333,10 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
      <label class="ctl">זום פנימה<input type="range" data-k="motion.fz" min="1" max="1.6" step=".005"><output></output></label>
      <label class="ctl">נטייה לצד<input type="range" data-k="motion.lean" min="0" max="1" step=".01"><output></output></label>
      <label class="ctl">נטייה אנכית<input type="range" data-k="motion.fy" min="-1" max="1" step=".01"><output></output></label>
-     <label class="ctl">זמן מעבר<input type="range" data-k="motion.ftr" min=".3" max="5" step=".1"><output></output></label>
+     <label class="ctl">זמן מעבר<input type="range" data-k="motion.ftr" min=".3" max="6" step=".1"><output></output></label>
+     <label class="ctl">הגעה לפני המילים<input type="range" data-k="motion.arrive" min="0" max="2" step=".05"><output></output></label>
+     <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-k="motion.waitCam" style="flex:none;width:20px;height:20px"><span>המילים מחכות שהמצלמה תסיים לזוז</span></label>
+     <p class="hint">המצלמה מתחילה לזוז מוקדם מספיק כדי להגיע לצד החדש לפני שהמילים מתחילות. כשאין מספיק זמן בין המשפטים, המילים מחכות שהמעבר יסתיים. להזזה איטית ורכה יותר מגדילים את "זמן מעבר".</p>
      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-k="motion.intro" style="flex:none;width:20px;height:20px"><span>פתיח במסך מלא</span></label>
      <label class="row" style="justify-content:flex-start;gap:8px"><input type="checkbox" data-k="motion.outro" style="flex:none;width:20px;height:20px"><span>חזרה למסך מלא בסוף</span></label>
      <div class="row"><button id="toKeys">המרה לנקודות שאפשר לערוך</button></div>
@@ -492,8 +497,8 @@ const KITS=[
 
 /* ---------- state ---------- */
 const S={aspect:'9:16',dur:26,bpm:96,lines:[],layers:[],
- style:{font:'Secular One',weight:400,size:118,lh:1.1,ls:0,width:.82,color:'#ffffff',hi:'#ffcf5c',grad:false,grad2:'#ff8a5c',stroke:0,strokeColor:'#14101a',glow:22,glowColor:'#ff4d8d',shadow:.35,pos:'center',align:'center',ox:0,oy:-.07,fillTex:'none',area:'center',sideW:.27,sideX:.15,sideY:.36,hold:false,holdMode:'',emphAmt:1,emphSoft:0,hollow:false,extrude:0,extrudeColor:'#5a2e0c',layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',inDur:.5,stagger:.05,emph:'karaoke',outA:'blur',outDur:.4},
- motion:{baseZoom:1,textCam:true,textDepthAuto:true,textDepth:.3,cam:'float',amt:.6,speed:1,beatZoom:0,shake:0,dim:.5,fz:1.08,lean:.7,fy:0,ftr:1.8,intro:true,outro:true,drift:0},
+ style:{font:'Secular One',weight:400,size:118,lh:1.1,ls:0,width:.82,color:'#ffffff',hi:'#ffcf5c',grad:false,grad2:'#ff8a5c',stroke:0,strokeColor:'#14101a',glow:22,glowColor:'#ff4d8d',shadow:.35,pos:'center',align:'center',ox:0,oy:-.07,fillTex:'none',hiTex:'none',area:'center',sideW:.27,sideX:.15,sideY:.36,hold:false,holdMode:'',emphAmt:1,emphSoft:0,hollow:false,extrude:0,extrudeColor:'#5a2e0c',layer:'behind',unit:'word',reveal:'sung',inA:'fadeUp',inDur:.5,stagger:.05,emph:'karaoke',outA:'blur',outDur:.4},
+ motion:{arrive:.4,waitCam:true,baseZoom:1,textCam:true,textDepthAuto:true,textDepth:.3,cam:'float',amt:.6,speed:1,beatZoom:0,shake:0,dim:.5,fz:1.08,lean:.7,fy:0,ftr:2.4,intro:true,outro:true,drift:0},
  mot:{all:1,cam:1,beat:1,chars:1,focus:1,flick:1,parts:1,text:1},camKeys:[],
  fx:{part:'dust',dens:.6,partFront:.4,grade:'dream',gradeAmt:.5,leak:.3,vig:.55,grain:.2,clean:true},
  exp:{res:'1080',fps:'30'}};
@@ -544,16 +549,19 @@ function updAudUI(){$('#audName').textContent=AU.buf?AU.name+' · '+fmt(AU.buf.d
  $('#beatInfo').textContent=AU.buf?`זוהו ${AU.beats.length} פעימות בשיר.`:`בלי שיר, הפעימות נוצרות לפי קצב של ${S.bpm} לדקה.`}
 
 /* ---------- camera / timing / layout ---------- */
-function keyAt(K,t){if(t<=K[0].t)return K[0];const l=K[K.length-1];if(t>=l.t)return l;let i=0;while(i<K.length-2&&K[i+1].t<=t)i++;const a=K[i],b=K[i+1],e=E.inOut(clamp((t-a.t)/Math.max(.001,b.t-a.t),0,1));return{z:lerp(a.z,b.z,e),x:lerp(a.x,b.x,e),y:lerp(a.y,b.y,e)}}
+function keyAt(K,t){if(t<=K[0].t)return K[0];const l=K[K.length-1];if(t>=l.t)return l;let i=0;while(i<K.length-2&&K[i+1].t<=t)i++;const a=K[i],b=K[i+1],e=(1-Math.cos(Math.PI*clamp((t-a.t)/Math.max(.001,b.t-a.t),0,1)))/2;return{z:lerp(a.z,b.z,e),x:lerp(a.x,b.x,e),y:lerp(a.y,b.y,e)}}
 function headOf(L){let i=S.lines.indexOf(L);if(i<0)return L;while(i>0&&S.lines[i].cont)i--;return S.lines[i]}
 function groupOf(L){const H=headOf(L);let i=S.lines.indexOf(H);if(i<0)return[L];const G=[H];while(S.lines[i+1]&&S.lines[i+1].cont)G.push(S.lines[++i]);return G}
 function parityIdx(L){const H=headOf(L);let k=0;for(const q of S.lines){if(q===H)break;if(!q.cont&&(q.g||'')===(H.g||''))k++}return k}
 function lineSide(L){const st=styleOf(L),PP=L.pos||headOf(L).pos;if(PP)return PP.x>.56?1:PP.x<.44?-1:0;const sd=L.side||headOf(L).side;if(sd)return sd==='r'?1:sd==='l'?-1:0;const a=st.area;return a==='alt'?(parityIdx(L)%2===0?1:-1):a==='right'?1:a==='left'?-1:0}
-function followKeys(){const m=S.motion,K=[{t:0,z:1,x:0,y:0}];let prev=K[0];
- let first=true;S.lines.forEach(L=>{if(L.g==='title'||L.cont)return;const tg={z:m.fz,x:lineSide(L)*m.lean,y:m.fy};if(!first&&tg.x===prev.x)return;const wasFirst=first;first=false;
+let ARR=new Map(),DEP=new Map();
+function followKeys(){const m=S.motion,K=[{t:0,z:1,x:0,y:0}],D=Math.max(.3,m.ftr||2),lead=m.arrive==null?.4:m.arrive;let prev=K[0],first=true;ARR=new Map();DEP=new Map();
+ S.lines.forEach(L=>{if(L.g==='title'||L.cont)return;const tg={z:m.fz,x:lineSide(L)*m.lean,y:m.fy};if(!first&&tg.x===prev.x)return;const wasFirst=first;first=false;
   if(wasFirst&&!m.intro){K[0]=Object.assign({t:0},tg);prev=tg;return}
-  const pv=S.lines[S.lines.indexOf(L)-1],pE=pv&&pv.g!=='title'?Math.max(...groupOf(pv).map(M=>M.e))+(styleOf(pv).outDur||.4)*.5:0,T=Math.max(K[K.length-1].t+.01,Math.min(L.s-.1,Math.max(L.s-m.ftr*.6,pE)));K.push(Object.assign({t:T},{z:prev.z,x:prev.x,y:prev.y}));K.push(Object.assign({t:T+m.ftr},tg));prev=tg});
- if(m.outro&&S.lines.length){const T=Math.max(K[K.length-1].t+.01,S.lines[S.lines.length-1].e+.3);K.push(Object.assign({t:T},{z:prev.z,x:prev.x,y:prev.y}));K.push({t:T+m.ftr*1.3,z:1,x:0,y:0})}
+  const last=K[K.length-1].t+.01;let pv=null;for(let j=S.lines.indexOf(L)-1;j>=0;j--){if(S.lines[j].g!=='title'){pv=S.lines[j];break}}
+  const pEnd=pv?Math.max(...groupOf(pv).map(M=>M.e)):0;let T0=Math.max(last,L.s-lead-D,pEnd-D*.5),T1=Math.max(L.s-lead,T0+Math.min(D,1.2));
+  K.push({t:T0,z:prev.z,x:prev.x,y:prev.y});K.push(Object.assign({t:T1},tg));ARR.set(L.id,T1);DEP.set(L.id,T0);prev=tg});
+ if(m.outro&&S.lines.length){const T=Math.max(K[K.length-1].t+.01,S.lines[S.lines.length-1].e+.3);K.push({t:T,z:prev.z,x:prev.x,y:prev.y});K.push({t:T+D*1.3,z:1,x:0,y:0})}
  return K}
 const KP={active:false,sel:null};
 function camera(t){const M=S.mot,k=M.all*M.cam,m=S.motion;let c;
@@ -643,12 +651,13 @@ function aOut(n,p,u,fs){const o={a:1,dx:0,dy:0,s:1,r:0,b:0,clip:1,clipS:0};if(p<
 function mixHex(a,b,t){if(!/^#[0-9a-f]{6}$/i.test(a)||!/^#[0-9a-f]{6}$/i.test(b))return t<.5?a:b;const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),m=(s)=>Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t);return'#'+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1)}
 const TEX={},TPAT={};
 function texCanvas(kind){if(TEX[kind])return TEX[kind];const N=512,c=mk(N,N),x=c.getContext('2d');
- const pal={parch:['#f7e9c9','#e4c088','#c48d48'],light:['#fffdf6','#f7ecd6','#ead6ae'],gold:['#fff3c0','#efc155','#b07a26']}[kind]||['#fff','#eee','#ddd'];
+ const pal={parch:['#f7e9c9','#e4c088','#c48d48'],ivory:['#fbf4e4','#efdfbe','#dcc394'],light:['#fffdf6','#f7ecd6','#ead6ae'],gold:['#fff3c0','#efc155','#b07a26']}[kind]||['#fff','#eee','#ddd'];
  const gr=x.createLinearGradient(0,0,0,N);gr.addColorStop(0,pal[0]);gr.addColorStop(.55,pal[1]);gr.addColorStop(1,pal[2]);x.fillStyle=gr;x.fillRect(0,0,N,N);
  const dk=kind==='light'?.45:1;
  for(let i=0;i<80;i++){const cx=rnd(i)*N,cy=rnd(i*7)*N,r=20+rnd(i*3)*90,g2=x.createRadialGradient(cx,cy,0,cx,cy,r);g2.addColorStop(0,`rgba(150,95,40,${(.05+rnd(i*5)*.1)*dk})`);g2.addColorStop(1,'rgba(150,95,40,0)');x.fillStyle=g2;x.fillRect(0,0,N,N)}
  const n=kind==='light'?1100:2800;for(let i=0;i<n;i++){const a=rnd(i*1.7+.3),sz=.6+rnd(i*4.1)*1.9;x.fillStyle=`rgba(${70+a*40|0},${45+a*25|0},20,${(.15+rnd(i*2.9)*.55)*dk})`;x.fillRect(rnd(i*5.3)*N,rnd(i*8.9)*N,sz,sz)}
  TEX[kind]=c;return c}
+function texFill(g,kind,x,y,fs){const p=g.createPattern(texCanvas(kind),'repeat'),k=fs/170;if(p.setTransform)p.setTransform(new DOMMatrix().translate(x||0,y-fs*.85).scale(k,k));return p}
 function baseFill(g,y,fs,x){const st=S.style;if(st.fillTex&&st.fillTex!=='none'){const c=texCanvas(st.fillTex);const p=g.createPattern(c,'repeat'),k=fs/170;if(p.setTransform)p.setTransform(new DOMMatrix().translate(x||0,y-fs*.85).scale(k,k));return p}if(!st.grad)return st.color;const gr=g.createLinearGradient(0,y-fs*.8,0,y+fs*.12);gr.addColorStop(0,st.color);gr.addColorStop(1,st.grad2);return gr}
 function paint(g,txt,x,y,dir,align,fs,o){const st=S.style;g.direction=dir;g.textAlign=align;g.textBaseline='alphabetic';
  if(!o.only){
@@ -658,6 +667,7 @@ function paint(g,txt,x,y,dir,align,fs,o){const st=S.style;g.direction=dir;g.text
   if(st.extrude>0){const n=Math.max(1,Math.round(st.extrude*14)),d=fs*.0065;g.save();g.fillStyle=st.extrudeColor;for(let i=n;i>=1;i--)g.fillText(txt,x+i*d*.6,y+i*d);g.restore()}
   if(st.stroke>0&&!st.hollow){g.lineJoin='round';g.miterLimit=2;g.lineWidth=st.stroke*fs/55;g.strokeStyle=st.strokeColor;g.strokeText(txt,x,y)}}
  if(st.hollow&&!o.fill){g.lineJoin='round';g.lineWidth=Math.max(1.5,st.stroke||2)*fs/70;g.strokeStyle=baseFill(g,y,fs,x);g.strokeText(txt,x,y);return}
+ if(o.fill&&o.fill.tex){g.fillStyle=baseFill(g,y,fs,x);g.fillText(txt,x,y);g.save();g.globalAlpha*=o.fill.a==null?1:o.fill.a;g.fillStyle=texFill(g,o.fill.tex,x,y,fs);g.fillText(txt,x,y);g.restore();return}
  g.fillStyle=o.fill||baseFill(g,y,fs,x);g.fillText(txt,x,y)}
 function drawWord(g,w,fs,o){if(S.style.ls!==0){for(const q of w.gl)paint(g,q.ch,q.x,w.y,'ltr','left',fs,o);return}
  if(w.rtl)paint(g,w.text,w.x+w.w,w.y,'rtl','right',fs,o);else paint(g,w.text,w.x,w.y,'ltr','left',fs,o)}
@@ -677,7 +687,7 @@ function drawItems(g,U,L,tm,t,fs,pass,o){const st=S.style;
   g.save();
   if(es!==1||edx||edy){const cx=w.x+w.w/2,cy=w.y-fs*.33;g.translate(cx+edx,cy+edy);g.scale(es,es);g.translate(-cx,-cy)}
   let fill=null,kar=null;
-  const EA2=st.emphAmt==null?1:st.emphAmt,SO2=st.emphSoft||0,HI=mixHex(st.color,st.hi,EA2);let cfa=0;
+  const EA2=st.emphAmt==null?1:st.emphAmt,SO2=st.emphSoft||0,HI=st.hiTex&&st.hiTex!=='none'?{tex:st.hiTex,a:EA2}:mixHex(st.color,st.hi,EA2);let cfa=0;
   if(em==='karaoke'){if(sung)fill=HI;else if(cur)kar=kf}
   else if(em==='color'){const fd=.02+SO2*.45;cfa=t<ws?0:t<we?Math.min(1,(t-ws)/fd):Math.max(0,1-(t-we)/fd);if(cfa>=.999)fill=HI}
   const og={glow:eg+(o.glow||0)};
@@ -708,7 +718,8 @@ function drawLine(g,W,H,t,k,pass,L){const st=S.style,lead=st.inDur*.45;
   else if(st.unit==='word')lay.words.forEach((w,i)=>units.push({items:[{w}],start:st.reveal==='sung'?tm.ws[i]-lead:L.s-lead+i*st.stagger,px:w.x+w.w/2,py:w.y-fs*.33,x0:w.x,x1:w.x+w.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl}));
   else{let u=0;lay.words.forEach((w,i)=>{const n=w.gl.length,sd=tm.we[i]-tm.ws[i];w.gl.forEach((q,j)=>{
    units.push({items:[{w,j}],start:st.reveal==='sung'?tm.ws[i]+Math.min(sd*.8,n*.06)*(j/n)-lead:L.s-lead+u*st.stagger*.5,px:q.x+q.w/2,py:w.y-fs*.33,x0:q.x,x1:q.x+q.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl});u++})})}
-  const inN=L.a||st.inA,nU=units.length,HM=holdOf(st),nx=L.g==='title'||HM==='off'?null:HM==='next'?nextHead(GR[GR.length-1]):nextSame(GR[GR.length-1]),lead2=HM==='next'?(S.motion.cam==='follow'&&lineSide(nx||L)!==lineSide(L)?S.motion.ftr*.6:.05)+(st.holdEarly||0):.05,dE=nx?Math.max(gE,nx.s-lead2):gE;let shown=false;
+  const inN=L.a||st.inA,nU=units.length,HM=holdOf(st),nx=L.g==='title'||HM==='off'?null:HM==='next'?nextHead(GR[GR.length-1]):nextSame(GR[GR.length-1]),cut=!nx?gE:HM==='next'&&S.motion.cam==='follow'&&DEP.has(nx.id)?DEP.get(nx.id)-(st.holdEarly||0):nx.s-.05-(HM==='next'?(st.holdEarly||0):0),dE=nx?Math.max(gE,cut):gE;let shown=false;
+  const ARRv=S.motion.cam==='follow'&&S.motion.waitCam!==false?ARR.get(headOf(L).id):null;if(ARRv!=null)units.forEach(U=>{if(U.start<ARRv)U.start=ARRv});
   units.forEach((U,ui)=>{const pin=(t-U.start)/st.inDur;if(pin<=0)return;
    const os=dE+(st.unit==='letter'?ui*st.stagger*.15:ui*st.stagger*.35),po=(t-os)/st.outDur;if(po>=1)return;
    const a=aIn(inN,clamp(pin,0,1),ui+L.id*31,fs,t),b=aOut(st.outA,clamp(po,0,1),ui+L.id*17,fs);
@@ -1015,7 +1026,7 @@ $$('[data-k]').forEach(el=>{const k=el.dataset.k;
  el.addEventListener('change',()=>pushUndo())});
 function onSet(k){if(k==='style.font'||k==='style.weight')loadFont();if(k==='dur'){S.dur=clamp(S.dur,3,900);gridBeats();fitTl();updAudUI()}if(k==='bpm'){gridBeats();updAudUI()}dirty=true}
 $$('[data-ck]').forEach(box=>{const k=box.dataset.ck,src=VOC[box.dataset.src];for(const v in src)box.append(h('button',{textContent:src[v],on:{click:()=>{setK(k,v);syncUI();pushUndo();dirty=true;if(k==='style.inA'&&!P.playing)previewLine()}}},));box._vals=Object.keys(src)});
-function syncUI(){[S.style,...Object.values(S.styles||{})].forEach(q=>{if(!q.holdMode)q.holdMode=q.hold?'same':'off';if(q.emphAmt==null)q.emphAmt=1;if(q.emphSoft==null)q.emphSoft=0;if(q.holdEarly==null)q.holdEarly=0});$$('[data-k]').forEach(el=>{const v=getK(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v;const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el)});
+function syncUI(){[S.style,...Object.values(S.styles||{})].forEach(q=>{if(!q.holdMode)q.holdMode=q.hold?'same':'off';if(q.emphAmt==null)q.emphAmt=1;if(q.emphSoft==null)q.emphSoft=0;if(q.holdEarly==null)q.holdEarly=0;if(!q.hiTex)q.hiTex='none'});$$('[data-k]').forEach(el=>{const v=getK(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v;const o=el.parentElement.querySelector('output');if(o)o.textContent=outFmt(el)});
  $$('[data-ck]').forEach(box=>{const v=getK(box.dataset.ck);[...box.children].forEach((b,i)=>b.classList.toggle('on',box._vals[i]===v))});
  $$('#unitSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===styleT().unit));$$('.edSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===ED));
  $$('#fonts button,#fontsP button').forEach(b=>b.classList.toggle('on',b.dataset.f===styleT().font));
@@ -1359,7 +1370,7 @@ if(window.claude&&window.claude.use){
   const st=d&&d.install?await d.install.state():'unavailable';const b=$('#install');
   if(st==='available'){b.hidden=false;b.onclick=()=>d.install.request().then(r=>{if(r==='installed')b.hidden=true}).catch(()=>{})}
   else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='פתיחת האפליקציה';b.onclick=()=>d.install.open().catch(()=>{})}}catch(e){}}).catch(()=>{})}
-window.__S=S;window.__VIS=VIS;window.__seek=seek;window.__load=loadProject;window.__render=()=>{dirty=true};
+window.__S=S;window.__VIS=VIS;Object.defineProperty(window,'__TXM',{get:()=>TXM});window.__seek=seek;window.__load=loadProject;window.__render=()=>{dirty=true};
 }
 </script>
 </body>
