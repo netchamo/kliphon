@@ -229,7 +229,8 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 את כותרת הפתיחה עורכים בנפרד, ברשימת השורות שלמטה."></textarea>
     <p class="hint" id="draftNote" hidden style="color:var(--gold)">יש שינויים במילים שעוד לא עודכנו בקליפ. הם שמורים, ולא יימחקו. לוחצים על "עדכון השורות" כדי להחיל אותם. הוספה או מחיקה של שורה ריקה בלבד מתעדכנת מיד.</p>
     <p class="hint">שורות צמודות יוצרות משפט אחד שנבנה על המסך ונשאר עד סוף המשפט. שורה ריקה ביניהן מתחילה משפט חדש, שיכול לעבור לצד השני.</p>
-    <div class="row"><button id="bApply" class="pri">עדכון השורות</button></div>
+    <div class="row"><button id="bApply" class="pri">עדכון השורות</button><button id="bAddSel">הוספת הטקסט המסומן בסמן</button></div>
+    <p class="hint" style="color:var(--gold)">הדרך הכי פשוטה: מסמנים בתיבה כמה שורות, גוררים אותן לציר הזמן ומשחררים במקום שבו הן צריכות להתחיל. בטאבלט ובטלפון מסמנים ולוחצים על "הוספת הטקסט המסומן בסמן".</p>
     <div class="row"><button id="bSeq">סידור ברצף מהסמן</button><button id="bSpread">פריסה על כל השיר</button></div>
     <p class="hint">שורות שכבר קיימות נשארות במקומן, גם אם תיקנת בהן מילה. רק שורות חדשות מתווספות, ברצף ובקצב קריאה טבעי, מהנקודה שבה עומד הסמן. לכן לפני העדכון מעמידים את הסמן במקום שבו השורות החדשות צריכות להתחיל.</p>
     <h3>הזזת כל המילים</h3>
@@ -852,6 +853,7 @@ function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=ge
  {const cm=S.motion.cam,K=cm==='follow'?followKeys():cm==='keys'?S.camKeys:[];tg.fillStyle='#ffcf5c';for(const q of K){const x=tx(q.t);if(x<-6||x>W+6)continue;tg.beginPath();tg.moveTo(x,10);tg.lineTo(x+4,15);tg.lineTo(x,20);tg.lineTo(x-4,15);tg.fill()}}
  {tg.fillStyle='rgba(255,207,92,.75)';let i=0;while(i<S.lines.length){const G=groupOf(S.lines[i]);if(G.length>1){const a=tx(G[0].s),b=tx(Math.max(...G.map(M=>M.e)));if(b>0&&a<W){tg.fillRect(a,y1-5,Math.max(2,b-a),2.5);G.forEach(M=>{const x=tx(M.s);tg.fillRect(x,y1-7,2,6)})}}i=S.lines.indexOf(G[G.length-1])+1}}
  if(TL.drag&&TL.drag.mode==='box'&&TL.drag.moved){const a=Math.min(TL.drag.x0,TL.drag.x1),b=Math.max(TL.drag.x0,TL.drag.x1);tg.fillStyle='rgba(255,207,92,.15)';tg.fillRect(a,y1-4,b-a,y2-y1+8);tg.strokeStyle='#ffcf5c';tg.lineWidth=1;tg.strokeRect(a+.5,y1-3.5,b-a,y2-y1+7)}
+ if(TL.dropX!=null){tg.fillStyle='#ffcf5c';tg.fillRect(TL.dropX-1,0,2,H);tg.font='bold 12px Heebo,sans-serif';tg.textBaseline='top';tg.direction='rtl';tg.textAlign='left';tg.fillText('שחררו כאן · '+fmt(tlT(TL.dropX)),TL.dropX+6,26)}
  const px=tx(t);tg.fillStyle='#ff5a4e';tg.fillRect(px-1,0,2,H);tg.beginPath();tg.moveTo(px-6,0);tg.lineTo(px+6,0);tg.lineTo(px,8);tg.fill()}
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function rescaleWT(L,os,oe){if(!L.wt)return;const d=Math.max(.01,oe-os);L.wt=L.wt.map(v=>Number.isFinite(v)?L.s+(v-os)/d*(L.e-L.s):v)}
@@ -941,6 +943,9 @@ $('#tLink').onclick=()=>{const g=selOrCur();if(!g.length)return;const one=g.leng
  const allLinked=g.slice(1).every(L=>L.cont);g.forEach((L,i)=>{if(i>0){L.cont=!allLinked;if(L.cont)L.pos=null}});S.lines.forEach(q=>q._lk=null);after(allLinked?'המשפט פוצל לשורות נפרדות':`${g.length} שורות חוברו למשפט אחד`,true)};
 $('#tCam').onchange=e=>{const v=e.target.value;e.target.value='-';if(v==='-')return;const g=selOrCur();if(!g.length)return;const hs=[...new Set(g.map(headOf))];hs.forEach(H=>H.cam=v);after(v==='full'?(hs.length===1?'המשפט יוצג במסך מלא':hs.length+' משפטים יוצגו במסך מלא ויישארו יחד'):'המצלמה חוזרת לזום לפי הצד',true)};
 $('#tUndo').onclick=undo;$('#tRedo').onclick=redo;
+tl.addEventListener('dragover',e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes('text/plain'))return;e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';TL.dropX=e.clientX-tl.getBoundingClientRect().left;dirty=true});
+tl.addEventListener('dragleave',()=>{TL.dropX=null;dirty=true});
+tl.addEventListener('drop',e=>{const txt=e.dataTransfer&&e.dataTransfer.getData('text/plain');TL.dropX=null;dirty=true;if(!txt)return;e.preventDefault();e.stopPropagation();addTextAt(txt,tlT(e.clientX-tl.getBoundingClientRect().left))});
 tl.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey){const r=tl.getBoundingClientRect(),x=e.clientX-r.left,t=(x-12+TL.scroll)/TL.pps;TL.pps=clamp(TL.pps*(e.deltaY<0?1.15:1/1.15),3,400);TL.scroll=Math.max(0,t*TL.pps-x+12)}else TL.scroll=Math.max(0,TL.scroll+e.deltaY+e.deltaX);dirty=true},{passive:false});
 
 /* ---------- media: layers ---------- */
@@ -1123,6 +1128,9 @@ function restoreDraft(o){let d=null;try{d=JSON.parse(localStorage.getItem('kliph
 function seqLayout(lines,t0){if(!lines.length)return;let t=clamp(t0,0,Math.max(0,S.dur-1));const ds=lines.map(L=>clamp(.42*wordsOf(L).length+.8,1.6,6)),need=ds.reduce((a,b)=>a+b+.25,0),room=S.dur-t-.2,f=need>room?Math.max(.3,room/need):1;
  lines.forEach((L,i)=>{const d=ds[i]*f;L.s=t;L.e=Math.min(S.dur,t+d);L.wt=null;L.auto=true;t=L.e+.25*f})}
 function spread(){const n=S.lines.length;if(!n)return;const a=.5,b=S.dur-.5,step=(b-a)/n;S.lines.forEach((L,i)=>{L.s=a+i*step;L.e=a+(i+1)*step-.15;L.wt=null;L.auto=true})}
+function addTextAt(text,t0){const rows=[];let nb=true;for(const r of String(text).split(/\r?\n/)){const t=r.trim();if(!t){nb=true;continue}rows.push({t:decT(t),cont:!nb});nb=false}if(!rows.length){toast('אין טקסט להוספה');return 0}
+ const nl=rows.map((r,i)=>({id:nid(),text:r.t,cont:i===0?false:r.cont,s:0,e:0,wt:null,a:'',who:null,auto:true}));seqLayout(nl,clamp(t0,0,Math.max(0,S.dur-.5)));
+ S.lines.push(...nl);SEL.clear();nl.forEach(L=>SEL.add(L));TL.pick='line';after(`${nl.length===1?'שורה אחת נוספה':nl.length+' שורות נוספו'} מ־${fmt(nl[0].s)}. אפשר לגרור אותן יחד למקום המדויק`,true);return nl.length}
 function sim(a,b){const A=new Set(normT(a).split(/[ |]/)),B=new Set(normT(b).split(/[ |]/));let c=0;A.forEach(w=>{if(B.has(w))c++});return c/Math.max(1,Math.max(A.size,B.size))}
 $('#bApply').onclick=()=>{const rows=[];let nb=true;for(const r of $('#lyrText').value.split('\n')){const t=r.trim();if(!t){nb=true;continue}rows.push({t:decT(t),cont:!nb});nb=false}if(!rows.length)return toast('אין מילים בתיבה');
  lyrDirty=false;$('#draftNote').hidden=true;
@@ -1142,6 +1150,7 @@ $('#bApply').onclick=()=>{const rows=[];let nb=true;for(const r of $('#lyrText')
  after(msg+(removed?`. ${removed===1?'שורה אחת הוסרה':removed+' שורות הוסרו'}`:''),true);if(fresh.length){const x=tx(t0),w=tl.width/(devicePixelRatio||1);if(x<0||x>w-40)TL.scroll=Math.max(0,t0*TL.pps-w*.25)}};
 $('#bTitle').onclick=()=>{const first=S.lines.filter(L=>L.g!=='title').sort((a,b)=>a.s-b.s)[0],s0=.6,e0=first?Math.max(s0+1.5,first.s-.4):s0+4;
  const L={id:nid(),text:'שם השיר',s:s0,e:Math.min(S.dur,e0),wt:null,a:'',who:null,g:'title',auto:false};S.lines.unshift(L);SEL.clear();SEL.add(L);selLine=L;after('נוספה כותרת. כותבים את שם השיר בשורה שנפתחה',true);focusLine(L)};
+$('#bAddSel').onclick=()=>{const ta=$('#lyrText'),sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);if(!sel.trim())return toast('קודם מסמנים בתיבה את השורות שרוצים להוסיף');addTextAt(sel,now())};
 $('#bSeq').onclick=()=>{if(!S.lines.length)return;seqLayout(S.lines,P.t);after('השורות סודרו ברצף מהסמן')};
 $('#bSpread').onclick=()=>{spread();after('השורות נפרסו על כל השיר')};
 $('#bAudio').onclick=()=>$('#fAud').click();$('#songTop').onclick=()=>$('#fAud').click();
