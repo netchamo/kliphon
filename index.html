@@ -195,13 +195,10 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
      <div class="row"><input type="text" id="lName" aria-label="שם השכבה"></div>
      <div class="row"><div class="seg" id="lKind"><button data-v="bg">רקע</button><button data-v="char">דמות</button><button data-v="over">כיתוב</button></div></div>
      <label class="ctl">עומק<input type="range" data-lk="depth" min="0" max="1" step=".01"><output></output></label>
-     <label class="ctl">גודל<input type="range" data-lk="scale" min=".2" max="3" step=".01"><output></output></label>
+     <label class="ctl">גודל<input type="range" data-lk="scale" min=".1" max="4" step=".01"><output></output></label>
      <label class="ctl">אופקי<input type="range" data-lk="x" min="-.7" max=".7" step=".005"><output></output></label>
      <label class="ctl">אנכי<input type="range" data-lk="y" min="-.7" max=".7" step=".005"><output></output></label>
      <label class="ctl">נשימה<input type="range" data-lk="breathe" min="0" max="1" step=".01"><output></output></label>
-     <label class="ctl">רוח בשיער<input type="range" data-lk="wind" min="0" max="1" step=".01"><output></output></label>
-     <label class="ctl">נדנוד<input type="range" data-lk="sway" min="0" max="1" step=".01"><output></output></label>
-     <div class="row"><button id="noWind">בלי רוח בשיער ובלי נדנוד בכל הדמויות</button></div>
  <label class="ctl">הגדלה כששר<input type="range" data-lk="focus" min="0" max=".5" step=".01"><output></output></label>
      <label class="ctl">קפיצה בקצב<input type="range" data-lk="bob" min="0" max="1" step=".01"><output></output></label>
      <label class="ctl">הבהוב אור<input type="range" data-lk="flick" min="0" max="1" step=".01"><output></output></label>
@@ -484,7 +481,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 <script>
 {
 'use strict';
-const APP_VER='2026.12.03.1815';
+const APP_VER='2026.12.03.1820';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fract=v=>v-Math.floor(v);
 const rnd=i=>fract(Math.sin(i*127.1+311.7)*43758.5453);
@@ -819,10 +816,9 @@ function drawLayer(g,l,W,H,t,cam){const LA=layerAlpha(l,t);if(LA<=0)return;const
  g.save();g.globalAlpha*=LA;if(l.shadow>0){g.shadowColor=`rgba(0,0,0,${(.8*l.shadow).toFixed(3)})`;g.shadowBlur=H*.02*l.shadow;g.shadowOffsetY=H*.007*l.shadow}g.translate(cx,cy+dh/2-bb*H*.012);if(g.canvas===cv)l._hm={m:g.getTransform(),dw,dh,z,iw,ih};
  if(Math.abs(bri-1)>.004)g.filter=`brightness(${bri.toFixed(3)})`;
  if(fe>0||bb>0)g.scale(1+(l.focus||0)*fe+bb*.02,1+(l.focus||0)*fe+bb*.02);
- if(l.sway>0)g.rotate(Math.sin(t*.8+l.seed)*.014*l.sway*mc);
  if(l.breathe>0){const b=Math.sin(t*1.6+l.seed)*.01*l.breathe*mc;g.scale(1-b*.35,1+b)}
  if(l.flip)g.scale(-1,1);
- if(l.wind*mc>0){const N=48,sh=ih/N,r=src.height/ih;for(let i=0;i<N;i++){const yr=i/N,amp=l.wind*mc*.014*dw*Math.pow(1-yr,1.6),off=Math.sin(t*2.1+yr*6.5+l.seed)*amp+Math.sin(t*3.3+yr*13+l.seed*2)*amp*.35;
+ if(false){const N=48,sh=ih/N,r=src.height/ih;for(let i=0;i<N;i++){const yr=i/N,amp=l.wind*mc*.014*dw*Math.pow(1-yr,1.6),off=Math.sin(t*2.1+yr*6.5+l.seed)*amp+Math.sin(t*3.3+yr*13+l.seed*2)*amp*.35;
   g.drawImage(src,0,i*sh*r,src.width,sh*r,-dw/2+off,-dh+i*sh*z,dw,sh*z+.8)}}
  else g.drawImage(src,-dw/2,-dh,dw,dh);
  g.restore()}
@@ -1238,7 +1234,7 @@ $('#bAudio').onclick=()=>$('#fAud').click();
 $('#bAudio2').onclick=()=>$('#fAud2').click();
 $('#fAud2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{toast('טוען את הרצועה הנוספת…');await loadTrack2(await f.arrayBuffer(),f.name);const o=autoAlign();if(o!=null&&Math.abs(o)<14.9){AU.t2.off=o;updAudUI();toast(o===0?'הרצועה נוספה ונראה שהיא כבר יושבת בדיוק במקום':`הרצועה נוספה ויושרה אוטומטית: הזזה של ${o.toFixed(2)} שניות. האזינו ובדקו`)}else toast('הרצועה נוספה. גוררים אותה בציר הזמן עד שהיא יושבת במקום')}catch(err){console.warn(err);toast('לא הצלחתי לפענח את הקובץ')}};
 const resync=()=>{if(P.playing){const t=now();pause();P.t=t;play()}dirty=true};
-$('#noWind').onclick=()=>{let n=0;S.layers.forEach(l=>{if(l.wind>0||l.sway>0){l.wind=0;l.sway=0;n++}});renderLayers();pushUndo();dirty=true;toast(n?`השיער והנדנוד כובו ב־${n} שכבות`:'אין שכבות עם רוח בשיער')};
+const _noWind=()=>{let n=0;S.layers.forEach(l=>{if(l.wind>0||l.sway>0){l.wind=0;l.sway=0;n++}});renderLayers();pushUndo();dirty=true;toast(n?`השיער והנדנוד כובו ב־${n} שכבות`:'אין שכבות עם רוח בשיער')};
 $('#m1').onclick=()=>togMute(1);$('#s1').onclick=()=>togSolo(1);$('#s2').onclick=()=>togSolo(2);
 $('#v1').oninput=e=>{AU.vol1=+e.target.value;e.target.nextElementSibling.textContent=AU.vol1.toFixed(2);trkGains()};
 $('#m2').onclick=()=>togMute(2);
@@ -1351,7 +1347,9 @@ function openEdit(v){closeEdit(true);pause();const L=v.L,st=$('#stage'),sr=st.ge
 function closeEdit(keep){const E=ED_OPEN;if(!E)return;ED_OPEN=null;E.box.remove();const L=E.L;
  if(!keep)L.text=E.orig;else{L.text=E.ta.value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n')||E.orig;if(L.wt&&L.wt.length!==wordsOf(L).length)L.wt=null}
  L._lk=null;S.lines.forEach(q=>{if(groupOf(L).includes(q))q._lk=null});renderLines();syncLyrText();if(keep&&L.text!==E.orig)pushUndo();dirty=true}
-stage.addEventListener('wheel',e=>{if(tab==='layers'&&selLayer){e.preventDefault();selLayer.scale=clamp(selLayer.scale*(e.deltaY<0?1.04:1/1.04),.2,3);renderLayers();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}
+stage.addEventListener('wheel',e=>{const now=performance.now(),pl=(stage._wl&&now-stage._wt<350?stage._wl:null)||hitLayerAt(e);
+ if(pl){e.preventDefault();stage._wl=pl;stage._wt=now;if(selLayer!==pl){selLayer=pl;TL.pick='layer';if(SEL.size){SEL.clear();selInfo()}}pl.scale=clamp(pl.scale*(e.deltaY<0?1.05:1/1.05),.1,4);renderLayers();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400);return}
+ if(tab==='layers'&&selLayer){e.preventDefault();selLayer.scale=clamp(selLayer.scale*(e.deltaY<0?1.05:1/1.05),.1,4);renderLayers();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}
  else if(tab==='text'){e.preventDefault();const st=styleT();st.size=clamp(st.size+(e.deltaY<0?3:-3),40,260);syncUI();dirty=true;clearTimeout(stage._w);stage._w=setTimeout(pushUndo,400)}},{passive:false});
 $('#aspect').onchange=e=>{S.aspect=e.target.value;setCanvasRes(previewShort());fitStage();pushUndo()};
 
