@@ -483,7 +483,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 <script>
 {
 'use strict';
-const APP_VER='2026.12.03.1710';
+const APP_VER='2026.12.03.1720';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fract=v=>v-Math.floor(v);
 const rnd=i=>fract(Math.sin(i*127.1+311.7)*43758.5453);
@@ -890,16 +890,18 @@ function drawTl(t){const d=devicePixelRatio||1,W=tl.width/d,H=tl.height/d,css=ge
  tg.font='11px Heebo,sans-serif';tg.textBaseline='top';tg.fillStyle=mute;tg.strokeStyle=line;
  const stepS=TL.pps>60?1:TL.pps>20?5:TL.pps>8?10:30;
  for(let s=0;s<=S.dur;s+=stepS){const x=tx(s);if(x<-20||x>W+20)continue;tg.fillRect(x,0,1,6);tg.textAlign='left';tg.fillText(fmt(s).replace(/\.\d$/,''),x+3,2)}
- if(AU.peaks){const two=!!AU.t2,n=AU.peaks.length,y0=two?35:40,hh=two?8:22;
+ if(AU.peaks){const two=true,n=AU.peaks.length,y0=two?35:40,hh=two?8:22;
   if(two){tg.fillStyle='rgba(255,90,78,.07)';tg.fillRect(0,26,W,18);tg.fillStyle='rgba(64,224,208,.07)';tg.fillRect(0,46,W,18)}
   tg.fillStyle=on1()?'rgba(255,90,78,.55)':'rgba(255,90,78,.15)';for(let x=0;x<W;x+=2){const tt=(x-12+TL.scroll)/TL.pps;if(tt<0||tt>S.dur)continue;const v=AU.peaks[Math.min(n-1,Math.floor(tt/AU.buf.duration*n))]||0;tg.fillRect(x,y0-v*hh,1.5,Math.max(1,v*hh*2))}
-  if(two){const T=AU.t2,m=T.peaks.length;tg.fillStyle=on2()?'rgba(64,224,208,.65)':'rgba(64,224,208,.15)';for(let x=0;x<W;x+=2){const lt=(x-12+TL.scroll)/TL.pps-T.off;if(lt<0||lt>T.buf.duration)continue;const v=T.peaks[Math.min(m-1,Math.floor(lt/T.buf.duration*m))]||0;tg.fillRect(x,55-v*8,1.5,Math.max(1,v*16))}
+  if(!AU.t2){tg.fillStyle='rgba(255,255,255,.4)';tg.font='11px Heebo,sans-serif';tg.textAlign='right';tg.textBaseline='middle';tg.direction='rtl';tg.fillText('רצועה 2 · אין, יש בפרויקט רק שיר אחד',W-10,55);tg.direction='inherit';TL.msb=[];drawMS1({name:''})}
+  if(AU.t2){const T=AU.t2,m=T.peaks.length;tg.fillStyle=on2()?'rgba(64,224,208,.65)':'rgba(64,224,208,.15)';for(let x=0;x<W;x+=2){const lt=(x-12+TL.scroll)/TL.pps-T.off;if(lt<0||lt>T.buf.duration)continue;const v=T.peaks[Math.min(m-1,Math.floor(lt/T.buf.duration*m))]||0;tg.fillRect(x,55-v*8,1.5,Math.max(1,v*16))}
    const xs=tx(T.off);tg.fillStyle='rgba(64,224,208,.9)';tg.fillRect(xs,46,2,18);
-   TL.msb=[];const bw=20,bh=15;[[1,27,'#ff5a4e',AU.buf&&AU.name],[2,47,'#40e0d0',T.name]].forEach(([k,y,c,nm])=>{const live=k===1?on1():on2(),mu=k===1?AU.mute1:T.mute,so=AU.solo===k;let x=W-6-bw;
+   TL.msb=[];drawMS1(T)}}
+ else{tg.fillStyle=mute;tg.textAlign='left';tg.fillText('אין שיר טעון · לוחצים על טעינת שיר למעלה, או גוררים קובץ שיר לחלון',14,28)}
+ function drawMS1(T){const bw=20,bh=15;[[1,27,'#ff5a4e',AU.buf&&AU.name],...(AU.t2?[[2,47,'#40e0d0',T.name]]:[])].forEach(([k,y,c,nm])=>{const live=k===1?on1():on2(),mu=k===1?AU.mute1:T.mute,so=AU.solo===k;let x=W-6-bw;
     const btn=(lab,act,col,fg)=>{tg.fillStyle=act?col:'rgba(20,18,24,.85)';rr(tg,x,y+1,bw,bh,4);tg.fill();tg.strokeStyle=act?col:'rgba(255,255,255,.35)';tg.lineWidth=1;rr(tg,x+.5,y+1.5,bw-1,bh-1,4);tg.stroke();tg.fillStyle=act?fg:'#ddd';tg.font='bold 10px Heebo,sans-serif';tg.textAlign='center';tg.textBaseline='middle';tg.fillText(lab,x+bw/2,y+1+bh/2+.5);TL.msb.push({k,t:lab,x,y:y+1,w:bw,h:bh});x-=bw+4};
     btn('S',so,'#ffcf5c','#1a1208');btn('M',mu,'#ff5a4e','#fff');
-    const lab=(k===1?'1 ':'2 ')+(live?'▶ ':'')+String(nm||'').replace(/\.[^.]+$/,'').slice(0,22);tg.font='11px Heebo,sans-serif';const lw=tg.measureText(lab).width+12;tg.fillStyle='rgba(20,18,24,.8)';rr(tg,x-lw+bw,y+1,lw,bh,4);tg.fill();tg.fillStyle=live?c:'rgba(255,255,255,.45)';tg.textAlign='right';tg.direction='ltr';tg.fillText(lab,x+bw-6,y+1+bh/2+.5);tg.direction='inherit'})}else TL.msb=[]}
- else{tg.fillStyle=mute;tg.textAlign='left';tg.fillText('אין שיר טעון · לוחצים על טעינת שיר למעלה, או גוררים קובץ שיר לחלון',14,28)}
+    const lab=(k===1?'1 ':'2 ')+(live?'▶ ':'')+String(nm||'').replace(/\.[^.]+$/,'').slice(0,22);tg.font='11px Heebo,sans-serif';const lw=tg.measureText(lab).width+12;tg.fillStyle='rgba(20,18,24,.8)';rr(tg,x-lw+bw,y+1,lw,bh,4);tg.fill();tg.fillStyle=live?c:'rgba(255,255,255,.45)';tg.textAlign='right';tg.direction='ltr';tg.fillText(lab,x+bw-6,y+1+bh/2+.5);tg.direction='inherit'})}
  tg.fillStyle='rgba(255,207,92,.7)';for(const b of AU.beats){const x=tx(b);if(x>=0&&x<=W)tg.fillRect(x,64,1,5)}
  const y1=98,y2=H-6;
  {const LY0=73,LY1=93,tl2=S.layers.filter(l=>l.t0!=null);if(!tl2.length){tg.fillStyle=mute;tg.font='11px Heebo,sans-serif';tg.textBaseline='middle';tg.textAlign='left';tg.fillText('שכבות עם זמן הופעה, כמו כיתוב הפתיחה, יופיעו כאן',14,(LY0+LY1)/2)}
@@ -926,7 +928,7 @@ function snapT(t,ex){if(!$('#tSnap').checked)return t;const th=8/TL.pps;let best
  for(const v of c){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}if(best===t){const i=beatIdx(t);for(const j of [i,i+1]){const v=AU.beats[j];if(v!=null){const d=Math.abs(v-t);if(d<bd){bd=d;best=v}}}}return best}
 const tlT=x=>(x-12+TL.scroll)/TL.pps;
 tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,add=e.shiftKey||e.ctrlKey||e.metaKey||TL.multi;tl.setPointerCapture(e.pointerId);
- if(AU.t2&&TL.msb){const h=TL.msb.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y-2&&y<=b.y+b.h+2);if(h){if(h.t==='M')togMute(h.k);else togSolo(h.k);TL.drag=null;return}}
+ if(TL.msb&&TL.msb.length){const h=TL.msb.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y-2&&y<=b.y+b.h+2);if(h){if(h.t==='M')togMute(h.k);else togSolo(h.k);TL.drag=null;return}}
  if(AU.t2&&y>=44&&y<68){TL.drag={mode:'t2',x0:x,o0:AU.t2.off,moved:false,lx:x};return}
  if(e.pointerType!=='mouse'&&y<71){TL.drag={mode:'pan',x0:x,sc:TL.scroll,moved:false,lx:x};return}
  if(y>=71&&y<95){for(let l of [...S.layers].reverse()){if(l.t0==null)continue;const a=tx(l.t0),b=tx(l.t1);if(x>=a-6&&x<=b+6){SEL.clear();selInfo();let mode=Math.abs(x-a)<7&&b-a>22?'ls':Math.abs(x-b)<7&&b-a>22?'le':'lm',cl=null;if(e.altKey){cl=dupLayer(l);l=cl;mode='lm'}TL.pick='layer';selLayer=l;renderLayers();TL.drag={mode,l,x0:x,a0:l.t0,b0:l.t1,moved:false,cl};dirty=true;return}}TL.drag={mode:'seek'};seek(tlT(x));return}
@@ -1522,12 +1524,13 @@ const MP4W=(()=>{
 
 /* ---------- export: frame-by-frame encoding to a standard MP4 ---------- */
 const PRESETS={
- yt:{name:'יוטיוב',short:()=>+S.exp.res||1080,fps:()=>+S.exp.fps||30,vbr:(sh,f)=>(sh>=1080?(f>=50?18e6:12e6):(f>=50?9e6:6e6)),abr:256000,vc:f=>f>=50?['avc1.64002A','avc1.640032','avc1.4D402A','avc1.42E02A']:['avc1.640028','avc1.64002A','avc1.4D4028','avc1.42E028']},
+ yt:{name:'יוטיוב',short:()=>+S.exp.res||1080,fps:()=>+S.exp.fps||30,vbr:(sh,f)=>(sh>=1080?(f>=50?18e6:12e6):(f>=50?9e6:6e6)),abr:384000,vc:f=>f>=50?['avc1.64002A','avc1.640032','avc1.4D402A','avc1.42E02A']:['avc1.640028','avc1.64002A','avc1.4D4028','avc1.42E028']},
  wa:{name:'וואטסאפ',short:()=>720,fps:()=>30,vbr:()=>2.2e6,abr:128000,vc:()=>['avc1.4D401F','avc1.42E01F','avc1.64001F','avc1.640028']}};
 async function pickVideo(list,w,h,br,fps){if(typeof VideoEncoder==='undefined')return null;for(const codec of list){const cfg={codec,width:w,height:h,bitrate:br,framerate:fps,avc:{format:'avc'},latencyMode:'quality'};try{const r=await VideoEncoder.isConfigSupported(cfg);if(r.supported)return cfg}catch(e){}}return null}
 async function pickAudio(br){if(typeof AudioEncoder==='undefined')return null;for(const codec of ['mp4a.40.2','opus']){const cfg={codec,sampleRate:48000,numberOfChannels:2,bitrate:codec==='opus'?Math.min(br,192000):br};try{const r=await AudioEncoder.isConfigSupported(cfg);if(r.supported)return cfg}catch(e){}}return null}
-async function renderSong(){const sr=48000,len=Math.max(1,Math.ceil(S.dur*sr)),oc=new OfflineAudioContext(2,len,sr),src=oc.createBufferSource(),gn=oc.createGain(),g1=oc.createGain();src.buffer=AU.buf;g1.gain.value=on1()?(AU.vol1==null?1:AU.vol1):0;src.connect(g1);g1.connect(gn);gn.connect(oc.destination);
- if(on2()){const T=AU.t2,s2=oc.createBufferSource(),g2=oc.createGain();s2.buffer=T.buf;g2.gain.value=T.vol;s2.connect(g2);g2.connect(gn);if(T.off>=0)s2.start(T.off,0);else s2.start(0,-T.off)}
+async function dec48(bytes,fb){try{return await new OfflineAudioContext(2,1,48000).decodeAudioData(bytes.slice(0))}catch(e){return fb}}
+async function renderSong(){const sr=48000,len=Math.max(1,Math.ceil(S.dur*sr)),oc=new OfflineAudioContext(2,len,sr),src=oc.createBufferSource(),gn=oc.createGain(),g1=oc.createGain();src.buffer=AU.bytes?await dec48(AU.bytes,AU.buf):AU.buf;g1.gain.value=on1()?(AU.vol1==null?1:AU.vol1):0;src.connect(g1);g1.connect(gn);gn.connect(oc.destination);
+ if(on2()){const T=AU.t2,s2=oc.createBufferSource(),g2=oc.createGain();s2.buffer=T.bytes?await dec48(T.bytes,T.buf):T.buf;g2.gain.value=T.vol;s2.connect(g2);g2.connect(gn);if(T.off>=0)s2.start(T.off,0);else s2.start(0,-T.off)}
  const fi=+S.fx.fadeIn||0,fo=+S.fx.fadeOut||0;if(S.fx.fadeAudio!==false){gn.gain.setValueAtTime(fi>0?0:1,0);if(fi>0)gn.gain.linearRampToValueAtTime(1,fi);if(fo>0){gn.gain.setValueAtTime(1,Math.max(fi,S.dur-fo));gn.gain.linearRampToValueAtTime(0,S.dur)}}
  src.start(0);return oc.startRendering()}
 function exportMenu(){if(EXP.on)return;const dur=S.dur,mk2=k=>{const P2=PRESETS[k],sh=P2.short(),f=P2.fps(),[w,h]=dims(S.aspect,sh),mb=((P2.vbr(sh,f)+(AU.buf?P2.abr:0))*dur/8/1048576);return{w,h,f,mb}};const y=mk2('yt'),wa=mk2('wa');
@@ -1562,7 +1565,7 @@ async function exportMP4(k){if(EXP.on)return;const P2=PRESETS[k],sh=P2.short(),f
  setP(1,'מסיים…');const blob=mux.finish(),url=URL.createObjectURL(blob),name=(projName()||'clip').replace(/[\\/:*?"<>|]+/g,' ').trim()+(k==='wa'?' - whatsapp':' - youtube')+'.mp4';
  const vid=h('video',{src:url,controls:true,playsInline:true,style:'width:100%;max-height:46vh;border-radius:10px;background:#000;margin:8px 0'});
  $('#mBox').classList.add('wide');
- modal('הסרטון מוכן',[h('p',null,`${W}×${H}, ${fps} פריימים לשנייה, ${(blob.size/1048576).toFixed(1)} מגה${acfg?(acfg.codec==='opus'?', סאונד אופוס':', סאונד AAC'):''}. אפשר לצפות בו כאן לפני השמירה.`),vid],
+ modal('הסרטון מוכן',[h('p',null,`${W}×${H}, ${fps} פריימים לשנייה, ${(blob.size/1048576).toFixed(1)} מגה${acfg?(acfg.codec==='opus'?', סאונד אופוס':', סאונד AAC')+` סטריאו ${Math.round(acfg.bitrate/1000)} קילוביט לשנייה, 48 קילוהרץ`:''}. אפשר לצפות בו כאן לפני השמירה.`),vid],
   [['שמירת הקובץ',()=>saveBlob(name,blob),true],['ייצוא נוסף',()=>{vid.pause();closeModal();URL.revokeObjectURL(url);exportMenu()}],['סגירה',()=>{vid.pause();closeModal();setTimeout(()=>URL.revokeObjectURL(url),2000)}]]);$('#mBox').classList.add('wide')}
 $('#exportBtn').onclick=exportMenu;
 async function snapshot(){if(EXP.on)return;const t=now(),sh=Math.max(1080,+S.exp.res||1080),[W,H]=dims(S.aspect,sh),c=mk(W,H),g=c.getContext('2d');
