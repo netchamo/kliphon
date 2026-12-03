@@ -126,6 +126,7 @@ body.syncing #tapBtn{display:inline-block}
 .tlc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .keys td{padding:3px 8px;border-bottom:1px solid var(--line);font-size:14px}.keys td:first-child{white-space:nowrap;color:var(--gold)}
 .drop{position:fixed;inset:0;z-index:50;background:rgba(15,14,17,.82);border:3px dashed var(--acc);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;pointer-events:none}.drop[hidden]{display:none}
+.upd{position:fixed;top:0;left:0;right:0;z-index:60;background:var(--gold);color:#1a1208;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px;font-weight:700;flex-wrap:wrap}.upd[hidden]{display:none}.upd a,.upd button{background:#1a1208;color:#fff;border:0;border-radius:8px;padding:6px 12px;text-decoration:none;font-weight:700;min-height:34px}
 .toast{position:fixed;bottom:250px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:40;padding:16px}
@@ -156,7 +157,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
  <header class="top">
   <div class="brand">
    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff5a4e"/><path d="M9 22V10l9 6z" fill="#fff"/><rect x="20" y="10" width="3" height="12" rx="1.5" fill="#ffcf5c"/></svg>
-   <b>קליפון</b><span>סטודיו קליפ מילים</span>
+   <b>קליפון</b><span>סטודיו קליפ מילים · <i id="verLbl" style="font-style:normal"></i></span>
   </div>
   <div class="tb">
    <select id="aspect" title="יחס מסך" aria-label="יחס מסך">
@@ -452,6 +453,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 </div>
 
 <div class="drop" id="drop" hidden>שחררו כאן שיר, תמונה או פרויקט</div>
+<div class="upd" id="upd" hidden><span id="updMsg"></span><span id="updAct"></span></div>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden><div class="box" id="mBox"><h2 id="mTitle"></h2><div id="mBody"></div><div class="bar" id="mBar" hidden><i></i></div><div class="row" id="mBtns"></div></div></div>
 <input type="file" id="fImg" accept="image/*" hidden>
@@ -462,6 +464,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
 <script>
 {
 'use strict';
+const APP_VER='2026.12.03.1523';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,fract=v=>v-Math.floor(v);
 const rnd=i=>fract(Math.sin(i*127.1+311.7)*43758.5453);
@@ -1514,6 +1517,14 @@ function frame(){if(EXP.offline){requestAnimationFrame(frame);return}let t=now()
  requestAnimationFrame(frame)}
 
 /* ---------- init ---------- */
+$('#verLbl').textContent='גרסה '+APP_VER;
+async function checkUpdate(){if(location.protocol==='file:')return;const live=NATIVE?'https://netchamo.github.io/kliphon/index.html':'index.html';
+ try{const r=await fetch(live+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/APP_VER='([^']+)'/);if(!m||m[1]<=APP_VER)return;
+  $('#updMsg').textContent='יש גרסה חדשה של קליפון ('+m[1]+').';
+  if(NATIVE)$('#updAct').replaceChildren(h('a',{href:'https://github.com/netchamo/kliphon/releases/download/android-latest/kliphon.apk',textContent:'הורדת האפליקציה המעודכנת'}));
+  else $('#updAct').replaceChildren(h('button',{textContent:'עדכון עכשיו',on:{click:async()=>{try{if(CUR.dirty)await saveLib(false);const rg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(rg)await rg.update()}catch(e){}location.reload()}}}));
+  $('#upd').hidden=false}catch(e){}}
+setTimeout(checkUpdate,4000);setInterval(checkUpdate,10*60*1000);
 loadDemo();gridBeats();buildFonts();loadMyFonts();syncUI();renderLayers();renderLines();renderKeys();syncLyrText();setCanvasRes(previewShort());fitStage();sizeTl();fitTl();pushUndo();loadFont();
 P.t=2.6;requestAnimationFrame(frame);
 let userActed=false;['pointerdown','keydown','drop'].forEach(ev=>addEventListener(ev,()=>{userActed=true},{once:true,capture:true}));
