@@ -722,7 +722,7 @@ function drawLine(g,W,H,t,k,pass,L){const st=S.style,lead=st.inDur*.45;
   else if(st.unit==='word')lay.words.forEach((w,i)=>units.push({items:[{w}],start:st.reveal==='sung'?tm.ws[i]-lead:L.s-lead+i*st.stagger,px:w.x+w.w/2,py:w.y-fs*.33,x0:w.x,x1:w.x+w.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl}));
   else{let u=0;lay.words.forEach((w,i)=>{const n=w.gl.length,sd=tm.we[i]-tm.ws[i];w.gl.forEach((q,j)=>{
    units.push({items:[{w,j}],start:st.reveal==='sung'?tm.ws[i]+Math.min(sd*.8,n*.06)*(j/n)-lead:L.s-lead+u*st.stagger*.5,px:q.x+q.w/2,py:w.y-fs*.33,x0:q.x,x1:q.x+q.w,y0:w.y-fs,y1:w.y+fs*.35,rtl:w.rtl});u++})})}
-  const inN=L.a||st.inA,nU=units.length,HM=holdOf(st),nx=L.g==='title'||HM==='off'?null:HM==='next'?nextHead(GR[GR.length-1]):nextSame(GR[GR.length-1]),cut=!nx?gE:HM==='next'&&S.motion.cam==='follow'&&DEP.has(nx.id)?DEP.get(nx.id)-(st.holdEarly||0):nx.s-.05-(HM==='next'?(st.holdEarly||0):0),dE=nx?Math.max(gE,cut):gE;let shown=false;
+  const inN=L.a||st.inA,nU=units.length,HM=holdOf(st),nx=L.g==='title'||HM==='off'?null:HM==='next'?nextHead(GR[GR.length-1]):nextSame(GR[GR.length-1]),cut=!nx?gE:HM==='next'&&S.motion.cam==='follow'&&DEP.has(nx.id)?DEP.get(nx.id)-(st.holdEarly||0):nx.s-.05-(HM==='next'?(st.holdEarly||0):0),dE0=nx?Math.max(gE,cut):gE,ovS=S.layers.reduce((m,l)=>l.vis&&l.t0!=null&&l.t0>=.05&&l.t0>L.s&&l.t0<m?l.t0:m,1e9),dE=ovS<dE0?Math.max(gE,ovS-(st.outDur||.4)*.5):dE0;let shown=false;
   const ARRv=S.motion.cam==='follow'&&S.motion.waitCam!==false?ARR.get(headOf(L).id):null;if(ARRv!=null)units.forEach(U=>{if(U.start<ARRv)U.start=ARRv});
   units.forEach((U,ui)=>{const pin=(t-U.start)/st.inDur;if(pin<=0)return;
    const os=dE+(st.unit==='letter'?ui*st.stagger*.15:ui*st.stagger*.35),po=(t-os)/st.outDur;if(po>=1)return;
