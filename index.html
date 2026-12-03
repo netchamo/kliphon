@@ -419,7 +419,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
    <button id="tSplit" title="מקש C, בעברית ב">חיתוך בסמן</button>
    <button id="tMerge" title="מקש M, בעברית צ">איחוד</button>
    <button id="tLink" title="השורות שנבחרו יהפכו למשפט אחד שנשאר יחד על המסך">חיבור למשפט</button>
-   <button id="tDup" title="קנטרול D">שכפול</button>
+   <button id="tDup" title="קנטרול D. גרירה עם Alt משכפלת תוך כדי גרירה">שכפול</button>
    <button id="tNew" title="מקש N, בעברית מ">שורה חדשה</button>
    <button id="tDel" title="מקש Delete">מחיקה</button>
    <select id="tGrp" title="סגנון לשורות שנבחרו" aria-label="סגנון לשורות שנבחרו" style="width:auto;padding:3px 6px;font-size:13px;flex:none"><option value="-">סגנון לשורות שנבחרו</option><option value="">בית</option><option value="chorus">פזמון</option><option value="title">כותרת</option></select>
@@ -853,16 +853,17 @@ function snapT(t,ex){if(!$('#tSnap').checked)return t;const th=8/TL.pps;let best
 const tlT=x=>(x-12+TL.scroll)/TL.pps;
 tl.addEventListener('pointerdown',e=>{const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,add=e.shiftKey||e.ctrlKey||e.metaKey||TL.multi;tl.setPointerCapture(e.pointerId);
  if(e.pointerType!=='mouse'&&y<71){TL.drag={mode:'pan',x0:x,sc:TL.scroll,moved:false,lx:x};return}
- if(y>=71&&y<95){for(const l of [...S.layers].reverse()){if(l.t0==null)continue;const a=tx(l.t0),b=tx(l.t1);if(x>=a-6&&x<=b+6){selLayer=l;renderLayers();const mode=Math.abs(x-a)<7&&b-a>22?'ls':Math.abs(x-b)<7&&b-a>22?'le':'lm';TL.drag={mode,l,x0:x,a0:l.t0,b0:l.t1,moved:false};dirty=true;return}}TL.drag={mode:'seek'};seek(tlT(x));return}
- if(y>=95){for(const L of [...S.lines].reverse()){const a=tx(L.s),b=tx(L.e);if(x>=a-6&&x<=b+6){
+ if(y>=71&&y<95){for(let l of [...S.layers].reverse()){if(l.t0==null)continue;const a=tx(l.t0),b=tx(l.t1);if(x>=a-6&&x<=b+6){let mode=Math.abs(x-a)<7&&b-a>22?'ls':Math.abs(x-b)<7&&b-a>22?'le':'lm',cl=null;if(e.altKey){cl=dupLayer(l);l=cl;mode='lm'}TL.pick='layer';selLayer=l;renderLayers();TL.drag={mode,l,x0:x,a0:l.t0,b0:l.t1,moved:false,cl};dirty=true;return}}TL.drag={mode:'seek'};seek(tlT(x));return}
+ if(y>=95){for(let L of [...S.lines].reverse()){const a=tx(L.s),b=tx(L.e);if(x>=a-6&&x<=b+6){
    const wide=b-a>22,mode=Math.abs(x-a)<7&&wide?'s':Math.abs(x-b)<7&&wide?'e':'m';
    if(add){if(SEL.has(L)&&mode==='m'){SEL.delete(L);selInfo();TL.drag=null;return}SEL.add(L)}else if(!SEL.has(L)){SEL.clear();SEL.add(L)}
+   TL.pick='line';let clones=null;if(e.altKey&&mode==='m'){const src=[...SEL].sort((a,b)=>a.s-b.s);clones=src.map(cloneL);clones.forEach((c,i)=>{if(i===0)c.cont=false});S.lines.push(...clones);SEL.clear();clones.forEach(c=>SEL.add(c));L=clones[src.indexOf(L)]||clones[0]}
    selLine=L;selInfo();const grp=mode==='m'?[...SEL]:[L];
-   TL.drag={mode,L,x0:x,orig:grp.map(q=>({q,s:q.s,e:q.e,wt:q.wt?q.wt.slice():null})),moved:false};return}}
+   TL.drag={mode,L,x0:x,orig:grp.map(q=>({q,s:q.s,e:q.e,wt:q.wt?q.wt.slice():null})),moved:false,clones};return}}
   TL.drag={mode:'box',x0:x,x1:x,add,moved:false,t:tlT(x)};return}
  TL.drag={mode:'seek'};seek(tlT(x))});
 tl.addEventListener('pointermove',e=>{const D=TL.drag,r=tl.getBoundingClientRect(),x=e.clientX-r.left;
- if(!D){let c='default';if(e.clientY-r.top>=71&&e.clientY-r.top<95){for(const l of S.layers){if(l.t0==null)continue;const a=tx(l.t0),b=tx(l.t1);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}if(e.clientY-r.top>=95){c='crosshair';for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}tl.style.cursor=c;return}
+ if(!D){let c='default';if(e.clientY-r.top>=71&&e.clientY-r.top<95){for(const l of S.layers){if(l.t0==null)continue;const a=tx(l.t0),b=tx(l.t1);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}if(e.clientY-r.top>=95){c='crosshair';for(const L of S.lines){const a=tx(L.s),b=tx(L.e);if(b-a>22&&(Math.abs(x-a)<7||Math.abs(x-b)<7)){c='ew-resize';break}if(x>=a&&x<=b){c='grab';break}}}if(e.altKey&&c==='grab')c='copy';tl.style.cursor=c;return}
  if(D.mode==='pan'){D.lx=x;if(Math.abs(x-D.x0)>6)D.moved=true;if(D.moved){TL.scroll=Math.max(0,D.sc-(x-D.x0));dirty=true}return}
  if(D.mode==='seek'){seek(tlT(x));return}
  if(D.mode==='lm'||D.mode==='ls'||D.mode==='le'){const l=D.l;let dt=(x-D.x0)/TL.pps;if(Math.abs(x-D.x0)>2)D.moved=true;if(!D.moved)return;
@@ -877,7 +878,10 @@ tl.addEventListener('pointermove',e=>{const D=TL.drag,r=tl.getBoundingClientRect
  else if(D.mode==='s'){L.wt=o.wt?o.wt.slice():null;L.s=clamp(snapT(o.s+dt,new Set([L])),0,L.e-.2);rescaleWT(L,o.s,o.e)}
  else{L.wt=o.wt?o.wt.slice():null;L.e=clamp(snapT(o.e+dt,new Set([L])),L.s+.2,S.dur);rescaleWT(L,o.s,o.e)}
  dirty=true});
-tl.addEventListener('pointerup',()=>{const D=TL.drag;TL.drag=null;if(!D)return;if(D.mode==='pan'){if(!D.moved)seek(tlT(D.lx));return}
+tl.addEventListener('pointerup',()=>{const D=TL.drag;TL.drag=null;if(!D)return;
+ if(!D.moved&&D.clones){S.lines=S.lines.filter(L=>!D.clones.includes(L));SEL.clear();selInfo();dirty=true;return}
+ if(!D.moved&&D.cl){S.layers=S.layers.filter(x=>x!==D.cl);selLayer=S.layers.find(x=>x.id===D.cl.from)||null;renderLayers();dirty=true;return}
+ if(D.moved&&(D.clones||D.cl))toast(D.clones?(D.clones.length===1?'השורה שוכפלה':D.clones.length+' שורות שוכפלו'):'השכבה שוכפלה');if(D.mode==='pan'){if(!D.moved)seek(tlT(D.lx));return}
  if(D.mode==='box'&&!D.moved){if(!D.add){SEL.clear();selInfo()}seek(D.t)}
  else if((D.mode==='m'||D.mode==='s'||D.mode==='e')&&D.moved)after();
  else if((D.mode==='lm'||D.mode==='ls'||D.mode==='le')&&D.moved){renderLayers();pushUndo()}
@@ -905,7 +909,8 @@ function opCut(){const g=selOrCur();if(!g.length)return;CLIP=g.map(cloneL);S.lin
 function paste(at){if(!CLIP.length)return toast('אין מה להדביק');const mn=Math.min(...CLIP.map(L=>L.s)),nw=CLIP.map(cloneL);moveGroup(nw,0);for(const L of nw){const d=at-mn;L.s+=d;L.e+=d;if(L.wt)L.wt=L.wt.map(v=>Number.isFinite(v)?v+d:v)}
  const mx=Math.max(...nw.map(L=>L.e));if(mx>S.dur)moveGroup(nw,S.dur-mx);S.lines.push(...nw);SEL.clear();nw.forEach(L=>SEL.add(L));after('הודבק בסמן')}
 function opPaste(){paste(now())}
-function opDup(){const g=selOrCur();if(!g.length)return;CLIP=g.map(cloneL);paste(Math.max(...g.map(L=>L.e))+.1)}
+function dupLayer(l,t0){const c=Object.assign({},l,{id:nid(),from:l.id,name:l.name.replace(/ · עותק( \d+)?$/,'')+' · עותק',_bk:null,_bl:null});if(t0!=null&&l.t0!=null){const d=l.t1-l.t0;c.t0=clamp(t0,0,Math.max(0,S.dur-d));c.t1=c.t0+d}S.layers.splice(S.layers.indexOf(l)+1,0,c);LM.set(c.id,c);return c}
+function opDup(){if(TL.pick==='layer'&&selLayer&&selLayer.t0!=null){const c=dupLayer(selLayer,now());selLayer=c;renderLayers();pushUndo();dirty=true;toast('השכבה שוכפלה לסמן. אפשר לגרור אותה בפס הזהוב');return}const g=selOrCur();if(!g.length)return;CLIP=g.map(cloneL);paste(Math.max(...g.map(L=>L.e))+.1)}
 function opNew(){const t=now(),L={id:nid(),text:'שורה חדשה',s:clamp(t,0,S.dur-.5),e:Math.min(S.dur,t+2.5),wt:null,a:'',who:null};S.lines.push(L);SEL.clear();SEL.add(L);selLine=L;after();focusLine(L)}
 function opToPh(){const g=SEL.size?[...SEL]:S.lines.slice();if(!g.length)return;const want=now()-Math.min(...g.map(L=>L.s)),dt=moveGroup(g,want);after(Math.abs(dt-want)>.05?'השורות הוזזו עד סוף השיר. אין מקום להזיז אותן רחוק יותר':SEL.size?'השורות שנבחרו הוזזו לסמן':'כל השורות הוזזו כך שהן מתחילות בסמן')}
 function opNudge(d){const g=selOrCur();if(!g.length)return;moveGroup(g,d);after()}
@@ -914,7 +919,7 @@ function focusLine(L){selLine=L;if(!SEL.has(L)){SEL.clear();SEL.add(L)}$$('#tabs
 $('#tSelAll').onclick=opSelAll;$('#tToPh').onclick=opToPh;$('#tSplit').onclick=opSplit;$('#tMerge').onclick=opMerge;$('#tDup').onclick=opDup;$('#tNew').onclick=opNew;$('#tDel').onclick=opDelete;
 $('#tZi').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp(TL.pps*1.4,3,400);TL.scroll=Math.max(0,t*TL.pps-w/2);dirty=true};
 $('#tZo').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp(TL.pps/1.4,3,400);TL.scroll=Math.max(0,t*TL.pps-w/2);dirty=true};
-$('#tHelp').onclick=()=>{const rows=[['לחיצה על קובייה','בחירה'],['שיפט או קנטרול ולחיצה','הוספה לבחירה'],['גרירה על שטח ריק','בחירה של כמה שורות'],['גרירת קובייה','הזזה של כל השורות שנבחרו'],['גרירת הקצה של קובייה','שינוי התחלה או סוף'],['לחיצה כפולה על קובייה','עריכת הטקסט'],['לחיצה כפולה על שטח ריק','שורה חדשה'],['קנטרול Z / קנטרול Y','ביטול / חזרה'],['קנטרול A','בחירת הכול'],['קנטרול C / X / V','העתקה / גזירה / הדבקה בסמן'],['קנטרול D','שכפול'],['מקש Delete','מחיקה'],['מקש C (ב)','חיתוך בסמן'],['מקש M (צ)','איחוד עם השורה הבאה'],['מקש N (מ)','שורה חדשה בסמן'],['חיצים ימינה ושמאלה','הזזה בעשירית שנייה, עם שיפט בשנייה שלמה'],['מקש S (ד) / E (ק)','התחלה כאן / סוף כאן'],['רווח','ניגון ועצירה'],['אסקייפ','ביטול הבחירה']];
+$('#tHelp').onclick=()=>{const rows=[['לחיצה על קובייה','בחירה'],['שיפט או קנטרול ולחיצה','הוספה לבחירה'],['גרירה על שטח ריק','בחירה של כמה שורות'],['גרירת קובייה','הזזה של כל השורות שנבחרו'],['גרירת הקצה של קובייה','שינוי התחלה או סוף'],['לחיצה כפולה על קובייה','עריכת הטקסט'],['לחיצה כפולה על שטח ריק','שורה חדשה'],['קנטרול Z / קנטרול Y','ביטול / חזרה'],['קנטרול A','בחירת הכול'],['קנטרול C / X / V','העתקה / גזירה / הדבקה בסמן'],['קנטרול D','שכפול. אם נבחר כיתוב בפס הזהוב, הוא משוכפל לסמן'],['גרירה עם Alt','שכפול של קובייה או כיתוב תוך כדי גרירה'],['מקש Delete','מחיקה'],['מקש C (ב)','חיתוך בסמן'],['מקש M (צ)','איחוד עם השורה הבאה'],['מקש N (מ)','שורה חדשה בסמן'],['חיצים ימינה ושמאלה','הזזה בעשירית שנייה, עם שיפט בשנייה שלמה'],['מקש S (ד) / E (ק)','התחלה כאן / סוף כאן'],['רווח','ניגון ועצירה'],['אסקייפ','ביטול הבחירה']];
  modal('קיצורי עריכה',[h('table',{className:'keys'},h('tbody',null,...rows.map(([k,v])=>h('tr',null,h('td',null,k),h('td',null,v)))))],[['סגירה',closeModal,true]])};
 $('#tGrp').onchange=e=>{const v=e.target.value;e.target.value='-';if(v==='-')return;const g=selOrCur();if(!g.length)return;g.forEach(L=>{L.g=v;L._lk=null});after(`${g.length===1?'השורה סומנה':g.length+' שורות סומנו'} כ${GROUPS[v]}`,true)};
 $('#tMulti').onclick=()=>{TL.multi=!TL.multi;$('#tMulti').classList.toggle('on',TL.multi);toast(TL.multi?'בחירה מרובה פעילה: כל הקשה מוסיפה שורה לבחירה':'בחירה רגילה')};
