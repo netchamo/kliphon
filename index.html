@@ -407,6 +407,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:10px 0}
    <span class="tc" id="tc">0:00.0 / 0:00.0</span>
    <button id="tapBtn" class="pri">הקשה</button>
    <button id="fitTl" title="התאמת ציר הזמן">התאמת ציר</button>
+   <button id="snapBtn" title="שמירת תמונה של הרגע הזה באיכות מלאה (מקש I)">📷 צילום מסך</button>
    <select id="rate" title="מהירות ניגון" aria-label="מהירות ניגון" style="width:auto"><option value="1">מהירות רגילה</option><option value=".75">מהירות 0.75</option><option value=".5">מהירות 0.5</option></select>
   </div>
   <div class="adj" id="adj">
@@ -941,7 +942,7 @@ function focusLine(L){selLine=L;if(!SEL.has(L)){SEL.clear();SEL.add(L)}$$('#tabs
 $('#tSelAll').onclick=opSelAll;$('#tToPh').onclick=opToPh;$('#tSplit').onclick=opSplit;$('#tMerge').onclick=opMerge;$('#tDup').onclick=opDup;$('#tNew').onclick=opNew;$('#tDel').onclick=opDelete;
 $('#tZi').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp(TL.pps*1.4,3,400);TL.scroll=Math.max(0,t*TL.pps-w/2);dirty=true};
 $('#tZo').onclick=()=>{const t=P.t,w=tl.width/(devicePixelRatio||1);TL.pps=clamp(TL.pps/1.4,3,400);TL.scroll=Math.max(0,t*TL.pps-w/2);dirty=true};
-$('#tHelp').onclick=()=>{const rows=[['לחיצה על קובייה','בחירה'],['שיפט או קנטרול ולחיצה','הוספה לבחירה'],['גרירה על שטח ריק','בחירה של כמה שורות'],['גרירת קובייה','הזזה של כל השורות שנבחרו'],['גרירת הקצה של קובייה','שינוי התחלה או סוף'],['לחיצה כפולה על קובייה','עריכת הטקסט'],['לחיצה כפולה על שטח ריק','שורה חדשה'],['קנטרול Z / קנטרול Y','ביטול / חזרה'],['קנטרול A','בחירת הכול'],['קנטרול C / X / V','העתקה / גזירה / הדבקה בסמן'],['קנטרול D','שכפול. אם נבחר כיתוב בפס הזהוב, הוא משוכפל לסמן'],['גרירה עם Alt','שכפול של קובייה או כיתוב תוך כדי גרירה'],['מקש Delete','מחיקה'],['מקש C (ב)','חיתוך בסמן'],['מקש M (צ)','איחוד עם השורה הבאה'],['מקש N (מ)','שורה חדשה בסמן'],['חיצים ימינה ושמאלה','הזזה בעשירית שנייה, עם שיפט בשנייה שלמה'],['מקש S (ד) / E (ק)','התחלה כאן / סוף כאן'],['רווח','ניגון ועצירה'],['אסקייפ','ביטול הבחירה']];
+$('#tHelp').onclick=()=>{const rows=[['לחיצה על קובייה','בחירה'],['שיפט או קנטרול ולחיצה','הוספה לבחירה'],['גרירה על שטח ריק','בחירה של כמה שורות'],['גרירת קובייה','הזזה של כל השורות שנבחרו'],['גרירת הקצה של קובייה','שינוי התחלה או סוף'],['לחיצה כפולה על קובייה','עריכת הטקסט'],['לחיצה כפולה על שטח ריק','שורה חדשה'],['קנטרול Z / קנטרול Y','ביטול / חזרה'],['קנטרול A','בחירת הכול'],['קנטרול C / X / V','העתקה / גזירה / הדבקה בסמן'],['קנטרול D','שכפול. אם נבחר כיתוב בפס הזהוב, הוא משוכפל לסמן'],['גרירה עם Alt','שכפול של קובייה או כיתוב תוך כדי גרירה'],['מקש Delete','מחיקה'],['מקש C (ב)','חיתוך בסמן'],['מקש M (צ)','איחוד עם השורה הבאה'],['מקש N (מ)','שורה חדשה בסמן'],['חיצים ימינה ושמאלה','הזזה בעשירית שנייה, עם שיפט בשנייה שלמה'],['מקש S (ד) / E (ק)','התחלה כאן / סוף כאן'],['רווח','ניגון ועצירה'],['מקש I (ן)','צילום מסך של הרגע הנוכחי'],['אסקייפ','ביטול הבחירה']];
  modal('קיצורי עריכה',[h('table',{className:'keys'},h('tbody',null,...rows.map(([k,v])=>h('tr',null,h('td',null,k),h('td',null,v)))))],[['סגירה',closeModal,true]])};
 $('#tGrp').onchange=e=>{const v=e.target.value;e.target.value='-';if(v==='-')return;const g=selOrCur();if(!g.length)return;g.forEach(L=>{L.g=v;L._lk=null});after(`${g.length===1?'השורה סומנה':g.length+' שורות סומנו'} כ${GROUPS[v]}`,true)};
 $('#tMulti').onclick=()=>{TL.multi=!TL.multi;$('#tMulti').classList.toggle('on',TL.multi);toast(TL.multi?'בחירה מרובה פעילה: כל הקשה מוסיפה שורה לבחירה':'בחירה רגילה')};
@@ -1225,6 +1226,7 @@ document.addEventListener('keydown',e=>{if(ED_OPEN)return;const tag=(e.target.ta
   case 'KeyC':e.preventDefault();opSplit();break;case 'KeyM':e.preventDefault();opMerge();break;case 'KeyN':e.preventDefault();opNew();break;
   case 'ArrowLeft':e.preventDefault();opNudge(e.shiftKey?-1:-.1);break;case 'ArrowRight':e.preventDefault();opNudge(e.shiftKey?1:.1);break;
   case 'Escape':SEL.clear();TL.pick=null;selInfo();break;
+  case 'KeyI':e.preventDefault();snapshot();break;
   case 'KeyS':e.preventDefault();$('#adjStart').click();break;case 'KeyE':e.preventDefault();$('#adjEnd').click();break;
   case 'Comma':e.preventDefault();$('#adjEarly').click();break;case 'Period':e.preventDefault();$('#adjLate').click();break}});
 /* stage drag */
@@ -1477,6 +1479,13 @@ async function exportMP4(k){if(EXP.on)return;const P2=PRESETS[k],sh=P2.short(),f
  modal('הסרטון מוכן',[h('p',null,`${W}×${H}, ${fps} פריימים לשנייה, ${(blob.size/1048576).toFixed(1)} מגה${acfg?(acfg.codec==='opus'?', סאונד אופוס':', סאונד AAC'):''}. אפשר לצפות בו כאן לפני השמירה.`),vid],
   [['שמירת הקובץ',()=>saveBlob(name,blob),true],['ייצוא נוסף',()=>{vid.pause();closeModal();URL.revokeObjectURL(url);exportMenu()}],['סגירה',()=>{vid.pause();closeModal();setTimeout(()=>URL.revokeObjectURL(url),2000)}]]);$('#mBox').classList.add('wide')}
 $('#exportBtn').onclick=exportMenu;
+async function snapshot(){if(EXP.on)return;const t=now(),sh=Math.max(1080,+S.exp.res||1080),[W,H]=dims(S.aspect,sh),c=mk(W,H),g=c.getContext('2d');
+ try{await document.fonts.ready}catch(e){}
+ render(g,W,H,t);dirty=true;
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));if(!blob)return toast('לא הצלחתי לצלם את התמונה');
+ const name=(projName()||'clip').replace(/[\\/:*?"<>|]+/g,' ').trim()+' - '+fmt(t).replace(':','-')+'.jpg';
+ toast(`צילום ${W}×${H} מהרגע ${fmt(t)}`);saveBlob(name,blob)}
+$('#snapBtn').onclick=snapshot;
 
 /* ---------- loop ---------- */
 let lastTc='';
