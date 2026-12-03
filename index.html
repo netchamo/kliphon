@@ -1275,7 +1275,7 @@ const resync=()=>{if(P.playing){const t=now();pause();P.t=t;play()}dirty=true};
 const _noWind=()=>{let n=0;S.layers.forEach(l=>{if(l.wind>0||l.sway>0){l.wind=0;l.sway=0;n++}});renderLayers();pushUndo();dirty=true;toast(n?`השיער והנדנוד כובו ב־${n} שכבות`:'אין שכבות עם רוח בשיער')};
 /* social mode UI */
 function socInfo(){const so=S.soc,ok=so.a!=null&&so.b!=null;$('#sInfo').textContent=ok?`קטע ${fmt(so.a)} עד ${fmt(so.b)} · ${Math.round(so.b-so.a)} שניות`:'עדיין לא נבחר קטע, הייצוא יהיה של כל השיר';$('#socBtn').classList.toggle('on',SOC.on);$('#socBar').hidden=!SOC.on;$('#aspect').disabled=SOC.on}
-function setSoc(on){SOC.on=on;pause();S.lines.forEach(L=>L._lk=null);fitStage();socInfo();dirty=true;if(on){if(S.soc.a!=null)P.t=S.soc.a;toast('גרסה לרשתות: המסך עומד, המצלמה נצמדת לאמצע או לצד של המילים. השינויים כאן לא נוגעים בקליפ הרחב')}else toast('חזרה לקליפ הרחב')}
+function setSoc(on){SOC.on=on;pause();S.lines.forEach(L=>L._lk=null);fitStage();socInfo();dirty=true;if(on){if(S.soc.a!=null)P.t=S.soc.a;toast('גרסה לרשתות: המסך עומד, והמצלמה נצמדת לאמצע או לצד של המילים. הזזה או הגדלה של דמות כאן משנה אותה גם בקליפ הרחב')}else toast('חזרה לקליפ הרחב')}
 function snapStart(t){const H=S.lines.filter(L=>!L.cont&&L.g!=='title');if(!H.length)return Math.max(0,t);let b=H[0];for(const L of H)if(Math.abs(L.s-t)<Math.abs(b.s-t))b=L;return Math.max(0,b.s-Math.max(.6,(S.soc.pan||1.4)*.5))}
 function snapEnd(t){const H=S.lines.filter(L=>!L.cont&&L.g!=='title');if(!H.length)return Math.min(S.dur,t);let best=null,bd=1e9;for(const L of H){const e=Math.max(...groupOf(L).map(M=>M.e));if(Math.abs(e-t)<bd){bd=Math.abs(e-t);best=e}}return Math.min(S.dur,best+.8)}
 $('#socBtn').onclick=()=>setSoc(!SOC.on);$('#sOff').onclick=()=>setSoc(false);
